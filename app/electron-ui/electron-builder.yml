@@ -1,0 +1,83 @@
+directories:
+  output: release
+  buildResources: build
+appId: com.envora.manager
+productName: Envora
+asar: true
+asarUnpack:
+  - node_modules/geo-tz/data/timezones.geojson.geo.dat
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+files:
+  - "!node_modules/geo-tz/data/timezones-*.geojson.*"
+  - main.js
+  - client-instance.js
+  - legacy-storage-identity.js
+  - bundled-kernel.js
+  - bundled-kernel.json
+  - local-workspace.js
+  - environment-storage.js
+  - local-api-auth.js
+  - automation-resources.js
+  - batch-environment-xlsx.js
+  - batch-environment-export.js
+  - environment-dashboard.js
+  - environment-credentials.js
+  - renderer/src/totp.mjs
+  - renderer/src/account-icons.mjs
+  - assets/platform-chatgpt.ico
+  - blank-document-recovery.js
+  - cdp-session.js
+  - performance-tasks.js
+  - browser-shutdown.js
+  - browser-window-bounds.js
+  - window-layout.js
+  - window-sync-console.js
+  - cookie-parser.js
+  - chrome-store.js
+  - environment-record-merge.js
+  - fingerprint-profile.js
+  - kernel-catalog.js
+  - kernel-install-coordinator.js
+  - launcher-output.js
+  - shared-profile-components.js
+  - browser-cache-policy.js
+  - software-storage.js
+  - storage-root.js
+  - ip2location.js
+  - preload.js
+  - assets/envora-logo.svg
+  - assets/envora-icon.svg
+  - assets/envora-icon.ico
+  - assets/envora-icon-1024.png
+  - assets/Envora-*
+  - dist/**/*
+  - package.json
+extraResources:
+  - from: ../../LICENSE
+    to: LICENSE
+  - from: ../../licenses
+    to: licenses
+  - from: ../../kernel/packages/Envora-Chromium-158.0.8127.37-win-x64.zip
+    to: kernels/Envora-Chromium-158.0.8127.37-win-x64.zip
+  - from: ../start_environments.ps1
+    to: launcher/start_environments.ps1
+  - from: font-policy-windows.json
+    to: launcher/font-policy-windows.json
+win:
+  icon: assets/envora-icon.ico
+  target:
+    - nsis
+  artifactName: Envora-Setup-${version}.${ext}
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Envora
+electronDist: node_modules/electron/dist
+electronVersion: 37.10.3

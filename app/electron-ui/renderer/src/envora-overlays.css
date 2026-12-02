@@ -1,0 +1,676 @@
+/* Teleported menus and dialogs share the same Envora surface. */
+body .el-popper.is-light,
+body .el-select__popper.el-popper {
+  border: 1px solid var(--envora-border) !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  box-shadow: 0 8px 28px rgba(32, 43, 60, .12) !important;
+  padding: 5px !important;
+}
+body .el-popper .el-popper__arrow { display: none; }
+body .el-popper .el-dropdown-menu,
+body .el-popper .el-select-dropdown__list { padding: 0 !important; background: transparent; }
+body .el-popper .el-dropdown-menu__item,
+body .el-popper .el-select-dropdown__item {
+  box-sizing: border-box;
+  min-height: 36px !important;
+  height: auto !important;
+  line-height: 22px !important;
+  padding: 7px 12px !important;
+  margin: 2px 0 !important;
+  border-radius: 6px !important;
+  color: var(--envora-text);
+  font-size: 14px !important;
+  font-weight: 400;
+  gap: 8px;
+}
+body .el-popper .el-dropdown-menu__item:not(.is-disabled):hover,
+body .el-popper .el-dropdown-menu__item:not(.is-disabled):focus,
+body .el-popper .el-select-dropdown__item.is-hovering {
+  background: var(--envora-blue-soft) !important;
+  color: var(--envora-blue) !important;
+}
+body .el-popper .el-select-dropdown__item.is-selected {
+  background: #f3f6ff !important;
+  color: var(--envora-blue) !important;
+  font-weight: 600;
+}
+body .el-popper .el-dropdown-menu__item.envora-menu-danger {
+  color: #c74750 !important;
+  background: transparent !important;
+}
+body .el-popper .el-dropdown-menu__item.envora-menu-danger:not(.is-disabled):hover,
+body .el-popper .el-dropdown-menu__item.envora-menu-danger:not(.is-disabled):focus {
+  color: #b6323e !important;
+  background: #fff0f1 !important;
+}
+body .el-overlay .el-dialog:not(.envora-command-dialog) {
+  padding: 0 !important;
+  border: 1px solid var(--envora-border) !important;
+  border-radius: 14px !important;
+  background: #fff !important;
+  box-shadow: 0 20px 65px rgba(32,43,60,.16) !important;
+  overflow: hidden;
+}
+body .el-overlay .el-dialog:not(.envora-command-dialog) > .el-dialog__header {
+  box-sizing: border-box;
+  height: auto !important;
+  min-height: 64px;
+  padding: 20px 56px 18px 24px !important;
+  margin: 0 !important;
+  background: #fff !important;
+  border-bottom: 1px solid var(--envora-border) !important;
+}
+body .el-overlay .el-dialog:not(.envora-command-dialog) > .el-dialog__body {
+  padding: 22px 24px !important;
+  color: var(--envora-text);
+  font-size: 14px;
+}
+body .el-overlay .el-dialog:not(.envora-command-dialog) > .el-dialog__footer {
+  padding: 16px 24px !important;
+  background: var(--envora-canvas) !important;
+  border-top: 1px solid var(--envora-border) !important;
+}
+body .el-dialog .el-dialog__headerbtn { top: 14px; right: 14px; width: 32px; height: 32px; }
+body .el-dialog__header b,
+body .el-dialog__title { font-size: 18px !important; font-weight: 600 !important; color: var(--envora-ink); }
+body .el-dialog__header small { font-size: 13px !important; line-height: 1.6; color: var(--envora-muted); }
+body .el-dialog__footer .el-button,
+body .envora-confirm-dialog .el-button { height: 38px; min-width: 84px; border-radius: 7px !important; font-size: 14px; box-shadow: none !important; }
+body .el-overlay-message-box .envora-confirm-dialog {
+  width: 440px;
+  max-width: calc(100vw - 40px);
+  padding: 0 !important;
+  border: 1px solid var(--envora-border);
+  border-radius: 14px !important;
+  box-shadow: 0 20px 65px rgba(32,43,60,.18);
+}
+body .envora-confirm-dialog .el-message-box__header {
+  padding: 22px 56px 0 24px !important;
+  border: 0 !important;
+  background: #fff !important;
+}
+body .envora-confirm-dialog .el-message-box__title { font-size: 18px; font-weight: 600; color: var(--envora-ink); }
+body .envora-confirm-dialog .el-message-box__headerbtn { top: 18px; right: 18px; }
+body .envora-confirm-dialog .el-message-box__content { padding: 20px 24px 24px !important; color: var(--envora-text); font-size: 14px; }
+body .envora-confirm-dialog .el-message-box__message { line-height: 1.8; overflow-wrap: anywhere; }
+body .envora-confirm-dialog .el-message-box__status { align-self: flex-start; margin-top: 3px; }
+body .envora-confirm-dialog.is-destructive .el-message-box__status { color: #c74750; background: #fff0f1; border-radius: 8px; }
+body .envora-confirm-dialog .el-message-box__btns { padding: 16px 24px !important; border-top: 1px solid var(--envora-border); background: var(--envora-canvas); gap: 10px; }
+body .envora-confirm-dialog .envora-danger-button { color: #fff !important; border-color: #c74750 !important; background: #c74750 !important; }
+body .envora-confirm-dialog .envora-danger-button:hover { background: #b6323e !important; border-color: #b6323e !important; }
+
+body .envora-filter-select-popper.el-popper { padding: 0 !important; box-sizing: border-box; }
+body .envora-filter-select-popper .el-select-dropdown { min-width: 0 !important; width: 100%; box-sizing: border-box; }
+body .envora-filter-select-popper .el-select-dropdown__header { padding: 10px; box-sizing: border-box; }
+body .envora-filter-select-popper .envora-select-search { width: 100%; min-width: 0; box-sizing: border-box; }
+body .envora-filter-select-popper .el-select-dropdown__list { padding: 4px 6px !important; box-sizing: border-box; }
+body .envora-filter-select-popper .el-select-dropdown__item { max-width: 100%; }
+
+body .el-overlay .el-dialog.envora-designed-dialog { position:relative; padding:0; border-radius:12px !important; max-width:calc(100vw - 32px); box-sizing:border-box; }
+body .el-overlay .envora-designed-dialog > .el-dialog__header { padding: 21px 50px 10px 22px !important; border-bottom: 0 !important; }
+body .el-overlay .envora-designed-dialog > .el-dialog__body { padding: 12px 22px 22px !important; min-height:0; }
+body .el-overlay .account-edit-dialog.envora-designed-dialog { display:flex;flex-direction:column;margin-top:4vh!important;margin-bottom:4vh!important;max-height:calc(92vh - 41px); }
+body .el-overlay .account-edit-dialog.envora-designed-dialog > .el-dialog__body { overflow-y:auto; }
+body .el-overlay .account-edit-dialog.envora-designed-dialog > .el-dialog__header,
+body .el-overlay .account-edit-dialog.envora-designed-dialog > .el-dialog__footer { flex-shrink:0; }
+body .el-overlay .envora-designed-dialog > .el-dialog__footer { padding: 13px 22px !important; background: #fff !important; border-top-color: #edf1f7 !important; }
+body .envora-designed-dialog .el-dialog__header b, body .envora-designed-dialog .el-dialog__title { font-size: 18px !important; font-weight: 700 !important; }
+body .envora-designed-dialog .el-dialog__footer .el-button { height: 36px; min-width: 84px; border-radius: 8px !important; }
+body .envora-designed-dialog .el-dialog__header .batch-environment-title-icon,
+body .envora-designed-dialog .el-dialog__header .small-editor-icon,
+body .envora-designed-dialog .el-dialog__header .group-dialog-icon,
+body .envora-designed-dialog .el-dialog__header .library-proxy-title-icon,
+body .envora-designed-dialog .el-dialog__header .bulk-proxy-title-icon,
+body .envora-designed-dialog .el-dialog__header .account-dialog-icon,
+body .envora-designed-dialog .el-dialog__header .proxy-dialog-icon { display: none !important; }
+body .el-popper.api-port-popover { padding:0 !important; border-radius:14px !important; overflow:hidden; box-shadow:0 12px 36px #23395420 !important; }
+.api-port-popover .api-port-settings { display:block; padding:0; }
+.api-port-heading { display:flex; align-items:center; gap:10px; padding:18px 20px; border-bottom:1px solid #e9eef6; background:#f8faff; }
+.api-port-heading > span { display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#eaf1ff;color:#356df3; }
+.api-port-heading > div { display:grid;gap:4px; }
+.api-port-heading b { font-size:15px;color:var(--envora-ink); }
+.api-port-heading small { font-size:12px; }
+.api-port-field { padding:18px 20px 0;display:grid;gap:9px; }
+.api-port-field label { display:flex;justify-content:space-between;font-size:13px;color:var(--envora-text); }
+.api-port-field label span { color:var(--envora-placeholder);font-size:12px; }
+.api-port-popover .el-input-number { width:100%; }
+.api-port-popover .el-input__wrapper { height:40px;border-radius:8px;box-shadow:0 0 0 1px #c8d7ef inset; }
+.api-port-popover .el-input__inner { text-align:left;font-size:16px;font-weight:600;color:var(--envora-ink); }
+.api-port-note { margin:14px 20px 18px;color:var(--envora-muted);font-size:12px;line-height:1.6; }
+.api-port-actions { display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid #e9eef6;background:#fafcff; }
+.api-port-actions .el-button { margin:0;height:36px;border-radius:8px; }
+
+/* Proxy results align with the shared editor instead of the old label gutter. */
+.proxy-dialog .proxy-edit-form > .dialog-proxy-ok { margin:16px 0 0; width:100%;box-sizing:border-box;padding:14px 16px;gap:12px; }
+.proxy-dialog .dialog-proxy-result-main { justify-content:space-between;flex-wrap:wrap; }
+.proxy-dialog .proxy-result-summary { flex-wrap:wrap;row-gap:8px; }
+.proxy-dialog .dialog-proxy-location { display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:12px; }
+.proxy-dialog .dialog-proxy-location > div { display:flex;flex-direction:column;gap:5px;align-items:flex-start; }
+.proxy-dialog .dialog-proxy-location b { white-space:normal;overflow-wrap:anywhere; }
+/* Proxy workspace: source rail and three ordered configuration sections. */
+body .envora-proxy-config { display:grid;grid-template-columns:190px minmax(0,1fr);gap:0;align-items:stretch; }
+body .envora-proxy-config .proxy-source-choices { display:flex;flex-direction:column;gap:10px;padding:18px 12px;background:#f6f9ff;border-right:1px solid #e5ecf6; }
+body .envora-proxy-config .proxy-source-choices button { position:relative;padding:15px 10px;gap:10px;border:0;background:transparent;border-radius:7px; }
+body .envora-proxy-config .proxy-source-choices button.selected { background:#eaf0ff; }
+body .envora-proxy-config .proxy-source-choices button.selected::before { content:'';position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:3px;background:#356df3; }
+body .envora-proxy-config .proxy-source-choices i { display:none; }
+body .envora-proxy-config .proxy-source-choices svg { flex-shrink:0; }
+body .envora-proxy-config .proxy-source-choices small { line-height:1.5; }
+.proxy-config-main { display:flex;flex-direction:column;gap:16px;padding:18px;min-width:0; }
+body .envora-proxy-config .proxy-connection-box,body .envora-proxy-config .proxy-auth-box,.envora-proxy-config .proxy-test-box { border:1px solid #e3eaf5;border-radius:11px;padding:18px;background:#fbfcff; }
+.proxy-step-heading { display:flex;align-items:flex-start;gap:10px;margin-bottom:18px; }
+.proxy-step-heading > i { display:grid;place-items:center;flex-shrink:0;width:22px;height:22px;border-radius:50%;font-style:normal;font-size:12px;color:white;background:linear-gradient(135deg,#79a8ff,#356df3); }
+.proxy-step-heading b { color:var(--envora-ink);font-size:15px; }
+.proxy-step-heading p { margin:5px 0 0;color:var(--envora-placeholder);font-size:12px;line-height:1.6; }
+.proxy-step-heading small { margin-left:6px;padding:2px 5px;background:#edf2fa;color:var(--envora-muted);font-size:11px;border-radius:4px; }
+body .envora-proxy-config .proxy-auth-grid { grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px; }
+body .envora-proxy-config .el-input__wrapper { min-height:38px;box-sizing:border-box; }
+.proxy-test-heading { display:flex;align-items:flex-start;justify-content:space-between;gap:10px; }
+.proxy-test-heading .proxy-step-heading { margin:0; }
+.proxy-test-heading .el-button { height:38px;color:#356df3; }
+.proxy-test-heading .el-button svg { margin-right:6px; }
+.proxy-test-heading .proxy-check-button { width:106px;min-width:106px;padding:0 12px; }
+.proxy-test-heading .proxy-check-button.is-disabled { color:#356df3;background:#fff;border-color:#dcdfe6;opacity:1; }
+.proxy-check-spinner { animation:proxy-check-spin .8s linear infinite; }
+@keyframes proxy-check-spin { to { transform:rotate(360deg); } }
+body .envora-proxy-config .dialog-proxy-ok { margin:16px 0 0;width:100%;box-sizing:border-box;padding:14px; }
+body .el-overlay .proxy-dialog > .el-dialog__body { padding:0!important; }
+.proxy-dialog .proxy-edit-form { margin:0; }
+@media(max-width:760px) { body .envora-proxy-config { grid-template-columns:1fr; } body .envora-proxy-config .proxy-source-choices { flex-direction:row;border-right:0;border-bottom:1px solid #e5ecf6; } body .envora-proxy-config .proxy-source-choices button { flex:1; } body .envora-proxy-config .proxy-auth-grid { grid-template-columns:1fr; } }
+body .el-overlay .el-dialog.envora-designed-dialog.proxy-dialog { display:flex;flex-direction:column;margin-top:4vh!important;margin-bottom:4vh!important;max-height:calc(92vh - 41px); }
+body .el-overlay .el-dialog.envora-designed-dialog.proxy-dialog > .el-dialog__body { padding:0!important;min-height:0;overflow-y:auto; }
+body .el-overlay .el-dialog.envora-designed-dialog.proxy-dialog > .el-dialog__header,body .el-overlay .el-dialog.envora-designed-dialog.proxy-dialog > .el-dialog__footer { flex-shrink:0; }
+body .el-overlay .el-dialog.envora-designed-dialog.proxy-dialog > .el-dialog__header { min-height:58px;padding:15px 52px 14px 20px!important; }
+body .el-overlay .el-dialog.envora-designed-dialog.proxy-dialog > .el-dialog__footer { padding:12px 20px!important; }
+/* Compact connection card, with authentication inside the same surface. */
+body .envora-proxy-config { grid-template-columns:180px minmax(0,1fr); }
+body .envora-proxy-config .proxy-source-choices { padding:16px 12px;background:linear-gradient(155deg,#f3f7ff,#fafcff); }
+body .envora-proxy-config .proxy-source-choices button { padding:13px 11px; }
+body .envora-proxy-config .proxy-source-choices b { font-size:14px; }
+body .envora-proxy-config .proxy-source-choices svg { width:20px;height:20px; }
+body .envora-proxy-config .proxy-config-main { padding:16px;gap:12px; }
+body .envora-proxy-config .proxy-connection-box,body .envora-proxy-config .proxy-test-box { background:linear-gradient(125deg,#fff,#f8faff);padding:15px; }
+body .envora-proxy-config .proxy-test-box:has(.proxy-result-card) { border-color:#b8ecd7;background:linear-gradient(125deg,#f8fffc,#effcf7); }
+body .envora-proxy-config .proxy-test-box > .dialog-proxy-ok.success { margin:0;padding:0;border:0;background:transparent;box-shadow:none; }
+.proxy-auth-inline { margin-top:14px;padding-top:13px;border-top:1px solid #e7edf6; }
+.proxy-auth-caption { display:flex;align-items:center;gap:8px;margin-bottom:12px; }
+.proxy-auth-caption b { color:var(--envora-ink);font-size:13px; }
+.proxy-auth-caption small { color:var(--envora-muted);background:#edf2fb;padding:2px 6px;border-radius:4px; }
+.proxy-auth-caption > span { margin-left:auto;font-size:12px;color:var(--envora-placeholder); }
+body .envora-proxy-config .proxy-address-grid { grid-template-columns:minmax(0,1fr) 140px;gap:16px; }
+body .envora-proxy-config .el-form-item__content > .el-input,body .envora-proxy-config .el-form-item__content > .el-input-number { width:100%!important;max-width:none!important; }
+body .envora-proxy-config .dialog-proxy-location > div { flex-direction:row;align-items:baseline;gap:10px; }
+body .envora-proxy-config .proxy-status-badge { background:transparent;color:#0baa65;font-size:13px; }
+body .envora-proxy-config .proxy-status-badge i { width:20px;height:20px;display:grid;place-items:center;background:#0aba71;box-shadow:none; }
+body .envora-proxy-config .proxy-status-badge i::after { content:'✓';color:#fff;font-size:13px; }
+@media(max-width:760px) { body .envora-proxy-config { grid-template-columns:1fr; } }
+
+/* Keep the proxy editor visually light inside an existing section card. */
+body .envora-proxy-config {
+  display:flex;
+  flex-direction:column;
+  column-gap:14px;
+  row-gap:22px;
+}
+body .envora-proxy-config .proxy-source-choices {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,220px));
+  gap:10px;
+  padding:0;
+  border:0;
+  background:transparent;
+}
+body .envora-proxy-config .proxy-source-choices button {
+  min-height:58px;
+  padding:10px 12px;
+  border:1px solid #e1e7f0;
+  border-radius:9px;
+  background:#fff;
+  box-shadow:none;
+}
+body .envora-proxy-config .proxy-source-choices button:hover {
+  border-color:#c8d6ed;
+  background:#f9fbff;
+}
+body .envora-proxy-config .proxy-source-choices button.selected {
+  border-color:#b9ceff;
+  background:#f3f7ff;
+  box-shadow:0 3px 10px rgba(53,109,243,.06);
+}
+body .envora-proxy-config .proxy-source-choices button.selected::before { display:none; }
+body .envora-proxy-config .proxy-config-main { padding:0;gap:12px; }
+body .envora-proxy-config .proxy-connection-box,
+body .envora-proxy-config .proxy-test-box {
+  padding:16px;
+  border-color:#e4eaf3;
+  background:#fbfcfe;
+  box-shadow:none;
+}
+body .envora-proxy-config.is-direct .proxy-connection-box {
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+}
+body .envora-proxy-config.is-direct .proxy-step-heading { display:none; }
+body .envora-proxy-config.is-direct .proxy-direct-note {
+  margin:9px 0 0;
+  color:var(--envora-muted);
+  line-height:1.5;
+}
+@media(max-width:760px) {
+  body .envora-proxy-config .proxy-source-choices { grid-template-columns:1fr 1fr; }
+}
+
+/* Dialog spacing: align every control to the header and fill the available row. */
+body .el-overlay .el-dialog.envora-designed-dialog.proxy-dialog > .el-dialog__body {
+  padding:18px 20px 20px!important;
+  box-sizing:border-box;
+}
+body .proxy-dialog .envora-proxy-config .proxy-source-choices {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+body .proxy-dialog .envora-proxy-config .proxy-source-choices button {
+  width:100%;
+}
+body .proxy-dialog .envora-proxy-config.is-direct { gap:16px; }
+body .proxy-dialog .envora-proxy-config.is-direct .proxy-direct-note { margin-top:8px; }
+body .envora-proxy-config .proxy-test-box { padding:12px 14px; }
+body .envora-proxy-config .proxy-test-heading .proxy-step-heading { align-items:center; }
+body .envora-proxy-config .proxy-test-heading .proxy-step-heading p { margin-top:2px;line-height:1.35; }
+
+/* Sidebar account entry: a compact profile surface rather than a plain text row. */
+body .envora-sidebar .rail-footer {
+  padding:10px 0 4px;
+  border-color:#e8edf5;
+}
+body .envora-shell .sidebar-account-button {
+  position:relative;
+  width:100%;
+  height:50px;
+  min-height:50px;
+  padding:6px 8px;
+  gap:9px;
+  overflow:hidden;
+  border:1px solid #e5ebf4;
+  border-radius:10px;
+  background:linear-gradient(135deg,#f8faff 0%,#f3f7ff 100%);
+  box-shadow:0 3px 10px rgba(35,61,110,.045);
+}
+body .envora-shell .sidebar-account-button:hover {
+  border-color:#cad9f2;
+  background:linear-gradient(135deg,#f4f8ff 0%,#edf3ff 100%);
+  box-shadow:0 5px 14px rgba(35,61,110,.08);
+  transform:translateY(-1px);
+}
+body .envora-shell .sidebar-account-button > span {
+  position:relative;
+  width:32px;
+  height:32px;
+  border:1px solid #d7e2f6;
+  border-radius:50%;
+  color:#356df3;
+  background:linear-gradient(145deg,#fff,#e8f0ff);
+  box-shadow:0 2px 6px rgba(53,109,243,.09);
+  font-size:13px;
+  font-weight:700;
+}
+body .envora-shell .sidebar-account-button > div { gap:1px;line-height:1.2; }
+body .envora-shell .sidebar-account-button b {
+  color:var(--envora-ink);
+  font-size:13px;
+  font-weight:650;
+}
+body .envora-shell .sidebar-account-button small {
+  margin:0;
+  color:var(--envora-muted);
+  font-size:11px;
+  letter-spacing:.1px;
+}
+body .envora-shell .sidebar-account-button > i {
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:24px;
+  height:24px;
+  flex:0 0 24px;
+  margin-left:auto;
+  border-radius:7px;
+  color:var(--envora-muted);
+  line-height:1;
+  transition:background .16s ease;
+}
+body .envora-shell .sidebar-account-button > i svg {
+  display:block;
+  width:16px;
+  height:16px;
+  transition:transform .16s ease;
+}
+body .envora-shell .sidebar-account-button.menu-open > i svg { transform:rotate(180deg); }
+body .envora-shell .sidebar-account-button:hover > i { background:#e2ebfb; }
+body .envora-sidebar.collapsed .sidebar-account-button {
+  width:40px;
+  height:40px;
+  min-height:40px;
+  margin:auto;
+  padding:3px;
+  border-color:transparent;
+  background:transparent;
+  box-shadow:none;
+}
+body .envora-sidebar.collapsed .sidebar-account-button > span { width:32px;height:32px; }
+body .envora-sidebar.collapsed .sidebar-account-button > i { display:none; }
+
+/* Kernel identity uses a stronger accent than ordinary table icons. */
+body .envora-shell .kernel-cube {
+  width:34px;
+  height:34px;
+  border:1px solid rgba(255,255,255,.42);
+  border-radius:10px;
+  background:linear-gradient(145deg,#5b8cf7 0%,#695bdc 100%);
+  color:#fff;
+  box-shadow:0 5px 12px rgba(78,91,208,.18),inset 0 1px 0 rgba(255,255,255,.3);
+}
+body .envora-shell .kernel-cube svg { width:19px;height:19px;stroke:currentColor;stroke-width:1.5; }
+body .envora-shell .kernel-local-ready {
+  border-color:#56c89d;
+  background:#d8f5e8;
+  color:#087653;
+  font-weight:600;
+}
+
+/* Software settings */
+.software-settings-page { overflow:auto; }
+.software-settings-grid { width:100%;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;padding:18px 2px 24px;max-width:1200px;margin:0 auto; }
+.software-settings-card { min-width:0;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;align-items:stretch;border:1px solid #e3e9f2;border-radius:12px;background:#fff; }
+.software-settings-card.storage-overview-card,.software-settings-card.storage-location-card { grid-column:1 / -1; }
+.software-settings-card-head { width:100%;display:flex;align-items:center;gap:12px; }
+.software-settings-card-head > span { width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:10px;color:#356df3;background:#edf3ff; }
+.software-settings-card-head > span.orange { color:#bd7929;background:#fff4e8; }
+.software-settings-card-head svg { width:19px;height:19px; }
+.software-settings-card-head > div { min-width:0;display:grid;gap:5px; }
+.software-settings-card-head b { color:var(--envora-ink);font-size:15px;font-weight:600; }
+.software-settings-card-head small { color:var(--envora-muted);font-size:12px;line-height:1.5; }
+.software-settings-card-head > .el-button { margin-left:auto; }
+.storage-root-field { width:100%;min-width:0;display:grid;gap:9px;margin-top:22px; }
+.storage-root-field > label { color:var(--envora-text);font-size:13px;font-weight:500; }
+.storage-root-control { display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center; }
+.storage-root-control .el-input,.ip-location-control .el-input { min-width:0;width:100%; }
+.storage-root-control .el-input__wrapper,.ip-location-control .el-input__wrapper { min-height:38px;box-sizing:border-box; }
+.storage-root-control .el-button,.ip-location-control .el-button { margin:0;height:38px; }
+.storage-root-contents { display:flex;gap:8px;flex-wrap:wrap;margin-top:14px; }
+.storage-root-contents span { padding:5px 10px;border-radius:5px;background:#f3f6fa;color:var(--envora-text);font-size:12px; }
+.software-settings-card .storage-location-note { margin:12px 0 0;color:var(--envora-muted);font-size:12px;line-height:1.8; }
+.storage-location-pending { margin-top:16px;padding:12px 14px;background:#f0f5ff;border:1px solid #dbe7ff;border-radius:8px;display:flex;align-items:center;gap:12px;color:#3563b8; }
+.storage-location-pending > div { min-width:0;display:grid;gap:5px;flex:1;font-size:12px;overflow-wrap:anywhere; }
+.storage-location-pending b { font-weight:600; }
+.software-settings-card .storage-location-error { margin:12px 0 0;color:#bc4556;font-size:12px;line-height:1.7;overflow-wrap:anywhere; }
+.storage-directory-details { margin-top:18px;border-top:1px solid #edf1f6;padding-top:14px; }
+.storage-directory-details summary { cursor:pointer;color:var(--envora-text);font-size:12px;width:fit-content; }
+.storage-directory-list { width:100%;min-width:0;margin-top:12px;display:grid;gap:8px; }
+.storage-directory-row { display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:32px; }
+.storage-directory-row label { color:var(--envora-text);font-size:12px; }
+.storage-directory-path { min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--envora-muted);font-size:12px; }
+.storage-directory-row .el-button { height:30px;margin:0;padding:0 10px; }
+.storage-cache-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px; }
+.storage-cache-item { min-width:0;padding:18px;background:#f8fafc;border:1px solid #ecf0f5;border-radius:9px; }
+.storage-cache-heading { display:flex;align-items:center;justify-content:space-between;gap:12px; }
+.storage-cache-heading b { color:var(--envora-ink);font-size:14px;font-weight:500; }
+.storage-cache-heading strong { color:#345fcb;font-size:24px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums; }
+.storage-cache-item > p { margin:10px 0 20px;font-size:12px;color:var(--envora-muted);line-height:1.6; }
+.storage-cache-footer { display:flex;align-items:center;justify-content:space-between;gap:12px; }
+.storage-cache-footer > span { display:grid;gap:5px;font-size:12px;color:var(--envora-text);line-height:1.5; }
+.storage-cache-footer small { font-size:11px; }
+.storage-cache-footer .el-button { flex-shrink:0; }
+.ip-location-control { display:flex;gap:8px;align-items:center;min-width:0; }
+.ip-location-control .el-input { flex:1; }
+.settings-optional { margin-left:5px;color:var(--envora-muted);font-size:12px;font-weight:400; }
+.software-setting-row { width:100%;margin-top:22px;padding-top:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #edf1f6; }
+.software-setting-row > div { display:grid;gap:7px; }
+.software-setting-row b { color:var(--envora-ink);font-size:13px;font-weight:500; }
+.software-setting-row small { color:var(--envora-muted);font-size:12px;line-height:1.5; }
+@media(max-width:1050px) {
+  .software-settings-grid { grid-template-columns:1fr; }
+}
+@media(max-width:700px) {
+  .software-settings-card { padding:18px; }
+  .storage-cache-grid { grid-template-columns:1fr; }
+  .storage-root-control { grid-template-columns:1fr 1fr; }
+  .storage-root-control > .el-input { grid-column:1 / -1; }
+  .storage-directory-row { grid-template-columns:1fr auto;gap:4px 8px; }
+  .storage-directory-path { grid-column:1;grid-row:2; }
+  .storage-directory-row .el-button { grid-column:2;grid-row:1 / 3; }
+}
+
+body .envora-designed-dialog.proxy-dialog .proxy-dialog-title > .proxy-dialog-network-icon { display:grid!important;place-items:center;width:42px;height:42px;flex:0 0 42px;border:1px solid #dce7ff;border-radius:10px;background:#eef4ff;color:#356df3; }
+body .envora-designed-dialog.proxy-dialog .proxy-dialog-title > .proxy-dialog-network-icon::before,body .envora-designed-dialog.proxy-dialog .proxy-dialog-title > .proxy-dialog-network-icon::after { content:none; }
+
+/* Keep proxy port fields consistent with the rest of the form. */
+body .library-proxy-dialog .el-input-number,
+body .library-proxy-dialog .el-input-number:focus,
+body .library-proxy-dialog .el-input-number:focus-within,
+body .envora-proxy-config .el-input-number,
+body .envora-proxy-config .el-input-number:focus,
+body .envora-proxy-config .el-input-number:focus-within {
+  outline:none!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+body .library-proxy-dialog .el-input-number .el-input__wrapper,
+body .envora-proxy-config .el-input-number .el-input__wrapper {
+  outline:none!important;
+  border:0!important;
+  box-shadow:0 0 0 1px #dce4ef inset!important;
+}
+body .library-proxy-dialog .el-input-number .el-input__wrapper.is-focus,
+body .library-proxy-dialog .el-input-number:focus-within .el-input__wrapper,
+body .envora-proxy-config .el-input-number .el-input__wrapper.is-focus,
+body .envora-proxy-config .el-input-number:focus-within .el-input__wrapper {
+  outline:none!important;
+  border:0!important;
+  box-shadow:0 0 0 1px #6f98f5 inset,0 0 0 3px rgba(53,109,243,.08)!important;
+}
+body .library-proxy-dialog .el-input-number .el-input__inner:focus,
+body .envora-proxy-config .el-input-number .el-input__inner:focus {
+  outline:none!important;
+  border:0!important;
+}
+
+/* Global feedback notifications. */
+body .el-message {
+  left:50%!important;
+  right:auto!important;
+  transform:translateX(-50%)!important;
+  width:auto;
+  min-width:300px;
+  max-width:min(440px,calc(100vw - 48px));
+  min-height:52px;
+  box-sizing:border-box;
+  padding:8px 42px 8px 13px;
+  gap:10px;
+  border:1px solid #dce4ef;
+  border-radius:12px;
+  background:linear-gradient(110deg,rgba(249,252,255,.98),rgba(243,248,255,.98));
+  box-shadow:0 16px 42px rgba(39,57,82,.13),0 2px 8px rgba(39,57,82,.05),inset 0 1px 0 rgba(255,255,255,.9);
+  backdrop-filter:blur(16px);
+}
+body .el-message::before { content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:#3478f6; }
+body .el-message .el-message__icon { width:16px;height:16px;padding:6px;display:grid;place-items:center;flex:0 0 16px;margin:0;border-radius:50%;background:#e7f0ff;color:#3478f6;font-size:16px;box-shadow:0 0 0 4px rgba(52,120,246,.07); }
+body .el-message .el-message__content { flex:1;padding:0;color:var(--envora-text);font-size:13px;font-weight:500;line-height:1.45;overflow-wrap:anywhere; }
+body .el-message .el-message__closeBtn { position:absolute!important;right:14px!important;top:50%!important;margin:0!important;transform:translateY(-50%)!important;color:var(--envora-muted);font-size:16px; }
+body .el-message .el-message__closeBtn:hover { color:var(--envora-text); }
+body .el-message--success { border-color:#caeadf;background:linear-gradient(110deg,#f5fdf9,#f0fbf7); }
+body .el-message--success::before { background:#18ad70; }
+body .el-message--success .el-message__icon { background:#dcf7ec;color:#10ad70;box-shadow:0 0 0 4px rgba(16,173,112,.07); }
+body .el-message--warning { border-color:#f2dfb4;background:linear-gradient(110deg,#fffcf5,#fff9ec); }
+body .el-message--warning::before { background:#e4a62b; }
+body .el-message--warning .el-message__icon { background:#fff1cc;color:#e4a11d;box-shadow:0 0 0 4px rgba(228,161,29,.07); }
+body .el-message--error { border-color:#f3d1d6;background:linear-gradient(110deg,#fff7f8,#fff2f4); }
+body .el-message--error::before { background:#e4515c; }
+body .el-message--error .el-message__icon { background:#ffe1e5;color:#ec3f50;box-shadow:0 0 0 4px rgba(236,63,80,.07); }
+body .el-message--info::before { background:#4d7cf2; }
+body .el-message-fade-enter-from,body .el-message-fade-leave-to { opacity:0;transform:translate(-50%,-10px)!important; }
+@media(max-width:600px) { body .el-message { min-width:0;max-width:calc(100vw - 24px); } }
+
+/* Team members uses the shared data-table as the only workspace content. */
+body .envora-shell .team-page .team-workspace {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:0;
+  width:100%;
+  min-width:0;
+}
+body .envora-shell .team-page .team-toolbar.envora-toolbar {
+  position:relative!important;
+  top:auto!important;
+  left:auto!important;
+  right:auto!important;
+}
+body .envora-shell .team-page .team-member-panel,
+body .envora-shell .team-page .team-table-wrap,
+body .envora-shell .team-page .team-table-wrap > .envora-data-table {
+  width:100%;
+  min-width:0;
+  height:100%;
+  box-sizing:border-box;
+}
+body .envora-shell .team-page .team-table-wrap {
+  display:block;
+  overflow:hidden;
+  margin:0;
+  padding:0;
+}
+
+/* Team table content hierarchy. */
+body .envora-shell .team-page .team-member-cell {
+  gap:10px;
+  min-width:0;
+}
+body .envora-shell .team-page .team-member-cell > span {
+  width:32px;
+  height:32px;
+  flex:0 0 32px;
+  border:1px solid #dce7ff;
+  border-radius:10px;
+  background:linear-gradient(145deg,#eef5ff 0%,#e3ecff 100%);
+  color:#356df3;
+  font-size:13px;
+  font-weight:700;
+  box-shadow:0 3px 9px rgba(53,109,243,.10);
+}
+body .envora-shell .team-page .team-member-cell b {
+  color:var(--envora-ink);
+  font-size:14px;
+  font-weight:650;
+  line-height:20px;
+  padding:0;
+}
+body .envora-shell .team-page .team-member-account {
+  color:var(--envora-text);
+  font-weight:550;
+}
+body .envora-shell .team-page .team-member-email {
+  color:var(--envora-text);
+}
+body .envora-shell .team-page .team-role-tag {
+  height:26px;
+  padding:0 9px;
+  border:1px solid #dce7ff;
+  border-radius:7px;
+  background:#eef4ff;
+  color:#3567d8;
+  font-size:12px;
+  font-weight:650;
+}
+body .envora-shell .team-page .team-role-tag.owner {
+  border-color:#f1dfb7;
+  background:#fff7e5;
+  color:#a66a12;
+}
+body .envora-shell .team-page .team-member-group-primary,
+body .envora-shell .team-page .team-owner-group {
+  display:inline-flex;
+  align-items:center;
+  height:28px;
+  min-height:28px;
+  box-sizing:border-box;
+  vertical-align:middle;
+  line-height:20px;
+  padding:0 9px;
+  border:1px solid #dce5f2;
+  border-radius:7px;
+  background:#f7f9fd;
+  color:var(--envora-text);
+  font-size:12px;
+  font-weight:600;
+  box-shadow:none;
+}
+body .envora-shell .team-page .team-member-group-primary i {
+  width:5px;
+  height:5px;
+  background:#6f8fca;
+  box-shadow:0 0 0 3px rgba(111,143,202,.10);
+}
+body .envora-shell .team-page .team-environment-count {
+  min-width:32px;
+  height:26px;
+  padding:0 9px;
+  border:1px solid #dce7ff;
+  border-radius:8px;
+  background:#f1f6ff;
+  color:#356df3;
+  font-size:13px;
+  font-weight:700;
+}
+body .envora-shell .team-page .team-status {
+  min-height:26px;
+  padding:0 9px;
+  gap:7px;
+  border:1px solid #f0d7dc;
+  border-radius:999px;
+  background:#fff5f6;
+  color:#bd5967;
+  font-size:12px;
+  font-weight:600;
+}
+body .envora-shell .team-page .team-status.active {
+  border-color:#bfe8d6;
+  background:#ecfaf4;
+  color:#149766;
+}
+body .envora-shell .team-page .team-status.active i {
+  background:#20b77b;
+  box-shadow:0 0 0 3px rgba(32,183,123,.12);
+}
+body .envora-shell .team-page .team-date {
+  color:var(--envora-muted);
+  font-size:12px;
+  font-variant-numeric:tabular-nums;
+}
+body .envora-shell .team-page .team-row-edit {
+  min-width:62px;
+  height:30px;
+  padding:0 9px;
+  border:1px solid #dce4ef;
+  border-radius:8px;
+  background:#fff;
+  color:var(--envora-text);
+  font-size:12px;
+  font-weight:600;
+}
+body .envora-shell .team-page .team-row-edit:hover {
+  border-color:#bfd1fb;
+  background:#f3f7ff;
+  color:#356df3;
+}
+
+/* Batch authorization keeps the shared dialog shell and aligns its form content. */
+body .el-overlay .team-batch-group-dialog > .el-dialog__header { padding:22px 52px 18px 24px!important;border-bottom:1px solid var(--envora-border)!important; }
+body .el-overlay .team-batch-group-dialog > .el-dialog__body { padding:22px 24px 24px!important; }
+body .el-overlay .team-batch-group-dialog > .el-dialog__footer { padding:16px 24px!important; }
+.team-batch-group-dialog .team-user-dialog-title { align-items:center;gap:12px; }
+.team-batch-group-form .el-form-item { margin-bottom:10px; }
+.team-batch-group-form .el-form-item__label { margin-bottom:9px!important;padding:0!important;line-height:20px;font-weight:500; }
+.team-batch-group-form .el-select__wrapper { min-height:42px!important;padding:8px 12px!important;border-radius:8px; }
+.team-batch-group-note { margin:0;color:var(--envora-muted);font-size:12px;line-height:20px; }

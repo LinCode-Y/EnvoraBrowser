@@ -1,0 +1,10 @@
+{
+  "id": "offline-chromium-158",
+  "name": "Chromium 158",
+  "version": "158.0.8127.37",
+  "platform": "windows-x64",
+  "fileName": "Envora-Chromium-158.0.8127.37-win-x64.zip",
+  "sizeBytes": 238900707,
+  "checksum": "66ca4c7357ab1730b24602dbb25f415d83006ec90cc8bd5648774d119ddd201c",
+  "chromeDllSha256": "b4fecaca4eb54375065586268ba4724f5627cb1bc7bf8e4335db0d68a747466f"
+}

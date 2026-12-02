@@ -1,0 +1,41 @@
+{
+  "name": "envora-manager",
+  "version": "1.1.92",
+  "private": true,
+  "productName": "Envora",
+  "description": "Envora browser workspace",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "start": "npm run build && electron .",
+    "build": "vite build",
+    "package:bundled": "npm run build && electron-builder --win nsis --config electron-builder.yml"
+  },
+  "devDependencies": {
+    "electron": "^37.2.6",
+    "electron-builder": "^26.0.12",
+    "prettier": "^3.9.6"
+  },
+  "dependencies": {
+    "@e965/xlsx": "^0.20.3",
+    "@element-plus/icons-vue": "^2.3.2",
+    "@lucide/vue": "^1.47.0",
+    "@vitejs/plugin-vue": "^6.0.8",
+    "archiver": "5.3.2",
+    "element-plus": "^2.14.4",
+    "exceljs": "^4.4.0",
+    "geo-tz": "8.1.11",
+    "jsqr": "^1.4.0",
+    "tldts": "7.6.1",
+    "vite": "^8.2.1",
+    "vue": "^3.5.41",
+    "yauzl": "2.10.0"
+  },
+  "license": "GPL-3.0-only",
+  "author": "LinCode-Y",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LinCode-Y/EnvoraBrowser.git"
+  },
+  "homepage": "https://github.com/LinCode-Y/EnvoraBrowser"
+}

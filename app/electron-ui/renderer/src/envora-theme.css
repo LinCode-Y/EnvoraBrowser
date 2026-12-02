@@ -1,0 +1,936 @@
+/* Envora's application tokens. Table, pagination, auth and navigation styles
+   live with their shared components; this file styles the page workspaces. */
+:root {
+  --font-sans: "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --envora-chinese-letter-spacing: 2px;
+  /* Shared palette for navigation, forms, dialogs and every table. */
+  --envora-white: #ffffff;
+  --envora-surface-hover: #fafbfc;
+  --envora-titlebar: #fafbfc;
+  --envora-canvas: #f4f6fb;
+  --envora-table-heading: #f8fafc;
+  --envora-blue: #356df3;
+  --envora-blue-hover: #2859d1;
+  --envora-blue-soft: #edf3ff;
+  --envora-blue-rgb: 53, 109, 243;
+  --envora-border: #dce3ec;
+  /* Cool blue-gray text echoes the navigation; smaller supporting copy stays
+     dark enough to read on white and the light table/form surfaces. */
+  --envora-ink: #2d405b;
+  --envora-text: #536984;
+  --envora-muted: #61758f;
+  --envora-placeholder: #8292a8;
+  --envora-disabled: #a2afc0;
+  --envora-shadow-rgb: 32, 43, 60;
+  --bg-app: var(--envora-canvas);
+  --bg-sidebar: var(--envora-white);
+  --bg-card: var(--envora-white);
+  --border-color: var(--envora-border);
+  --text-main: var(--envora-ink);
+  --text-muted: var(--envora-muted);
+  --accent-color: var(--envora-blue);
+  --accent-light: var(--envora-blue-soft);
+  --primary-gradient: var(--envora-blue);
+  --primary-hover: var(--envora-blue-hover);
+  --border-focus: var(--envora-blue);
+  --radius-lg: 10px;
+  --radius-md: 7px;
+  --shadow-sm: 0 1px 3px rgba(var(--envora-shadow-rgb), 0.03);
+  --shadow-md: 0 2px 8px rgba(var(--envora-shadow-rgb), 0.04);
+  --shadow-lg: 0 5px 18px rgba(var(--envora-shadow-rgb), 0.06);
+  --el-color-primary: var(--envora-blue);
+  --el-color-primary-light-3: #7299f7;
+  --el-color-primary-light-5: #9ab6f9;
+  --el-color-primary-light-7: #c2d3fb;
+  --el-color-primary-light-8: #d7e2fd;
+  --el-color-primary-light-9: var(--envora-blue-soft);
+  --el-color-primary-dark-2: var(--envora-blue-hover);
+  --el-color-success: #22a579;
+  --el-color-danger: #dc6268;
+  --el-border-color: var(--envora-border);
+  --el-border-color-light: #f0f0f1;
+  --el-border-radius-base: 6px;
+  --el-text-color-primary: var(--envora-ink);
+  --el-text-color-regular: var(--envora-text);
+  --el-text-color-secondary: var(--envora-muted);
+  --el-text-color-placeholder: var(--envora-placeholder);
+  --el-text-color-disabled: var(--envora-disabled);
+  --el-font-size-base: 14px;
+}
+body {
+  background: var(--bg-app);
+  color: var(--text-main);
+  letter-spacing: normal;
+}
+envora-text { display: inline; letter-spacing: normal; }
+.envora-chinese-text { letter-spacing: var(--envora-chinese-letter-spacing); }
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  letter-spacing: inherit;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--envora-muted);
+  outline-offset: 3px;
+}
+.envora-shell {
+  height: calc(100% - 41px);
+  grid-template-columns: 220px minmax(0, 1fr);
+  background: var(--bg-app);
+  transition: grid-template-columns 0.2s ease;
+}
+.envora-shell.sidebar-collapsed {
+  grid-template-columns: 66px minmax(0, 1fr);
+}
+.envora-shell::before {
+  display: none;
+}
+.envora-shell > main {
+  background: var(--bg-app);
+  min-width: 0;
+}
+/* Let the last rows scroll above the floating actions without shrinking the
+   filter area or covering the table's persistent pagination controls. */
+.has-floating-selection .el-table__body-wrapper .el-scrollbar__view { padding-bottom: 132px; }
+@media (max-width: 700px) {
+  .has-floating-selection .el-table__body-wrapper .el-scrollbar__view { padding-bottom: 180px; }
+}
+.envora-shell .content,
+.envora-shell .create {
+  padding: 0 10px 10px;
+  gap: 0;
+  background: transparent;
+  animation: envora-page-in 0.22s ease;
+}
+.envora-shell .environment-filter-bar {
+  gap: 12px;
+  min-height: 34px;
+  flex-wrap: wrap;
+}
+.envora-shell .filter-main-group {
+  gap: 10px;
+  min-width: min(100%, 355px);
+  flex: 1 1 355px;
+}
+.envora-shell .filter-action-group {
+  gap: 8px;
+  margin-left: auto;
+}
+.envora-shell .environment-filter-bar .group-select {
+  width: 145px;
+  flex: 0 0 145px;
+}
+.envora-shell .environment-filter-bar .main-search-input {
+  width: auto;
+  min-width: 200px;
+  max-width: 350px;
+  flex: 1;
+}
+.envora-shell .environment-filter-bar .el-input__wrapper,
+.envora-shell .environment-filter-bar .el-select__wrapper {
+  background: #fff !important;
+  box-shadow: 0 0 0 1px rgba(var(--envora-shadow-rgb), 0.08) inset !important;
+  border-radius: 6px !important;
+  font-size: 13px;
+}
+.envora-shell .el-input__inner {
+  font-size: 14px !important;
+}
+.envora-shell .el-input__wrapper.is-focus,
+.envora-shell .el-select__wrapper.is-focused {
+  box-shadow: 0 0 0 1px var(--envora-blue) inset !important;
+}
+.envora-shell .el-button {
+  font-weight: 500;
+  border-radius: 6px !important;
+  font-size: 13px;
+  box-shadow: none !important;
+  transform: none !important;
+}
+.envora-shell .el-button--primary:not(.is-text):not(.is-link) {
+  background: var(--envora-blue) !important;
+  border-color: var(--envora-blue) !important;
+  color: #fff !important;
+}
+.envora-shell .el-button--primary:not(.is-text):not(.is-link):hover {
+  background: var(--envora-blue-hover) !important;
+}
+.envora-shell .el-button--primary.is-disabled {
+  opacity: 0.4;
+}
+.envora-shell .el-button--danger {
+  --el-button-text-color: #b8645b;
+  --el-button-bg-color: #fdf7f3;
+  --el-button-border-color: #ead5cc;
+  --el-button-hover-text-color: #a44c42;
+  --el-button-hover-bg-color: #faeee8;
+  --el-button-hover-border-color: #dbb5a6;
+}
+.envora-shell .environment-filter-action,
+.envora-shell .environment-refresh {
+  background: #fff !important;
+  color: var(--envora-muted) !important;
+  border: 1px solid var(--envora-border) !important;
+  border-radius: 6px !important;
+}
+.envora-shell .environment-batch-actions {
+  gap: 7px;
+}
+.envora-shell .environment-batch-actions .el-button {
+  margin: 0;
+}
+.envora-shell .environment-batch-actions.inactive {
+  opacity: 0.65;
+}
+.envora-shell .advanced-filter-panel {
+  background: var(--envora-canvas);
+  border: 1px solid var(--envora-border);
+  border-radius: 8px;
+  box-shadow: none;
+  margin-top: 12px;
+}
+.envora-shell .table-area,
+.envora-shell .team-table-wrap,
+.envora-shell .kernel-table-card,
+.envora-shell .extension-table-card {
+  flex: 1;
+  min-height: 190px;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden;
+}
+.envora-shell .header-account-actions {
+  gap: 10px;
+}
+.envora-shell .header-tool-button {
+  height: 40px;
+  width: 40px;
+  color: var(--envora-muted);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.envora-shell .header-tool-button svg {
+  width: 28px;
+  height: 28px;
+}
+.envora-shell .header-tool-button:hover {
+  background: var(--envora-blue-soft);
+  color: var(--envora-text);
+}
+.envora-shell .header-account-button {
+  height: 40px;
+  min-height: 40px;
+  padding: 0 0 0 14px;
+  border: 0;
+  border-left: 1px solid var(--envora-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  gap: 10px;
+}
+.envora-shell .header-account-button > span {
+  height: 31px;
+  width: 31px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--envora-blue-soft);
+  color: var(--envora-blue);
+  border: 1px solid var(--envora-border);
+  font-size: 14px;
+}
+.envora-shell .header-account-button b {
+  font-size: 13px;
+  color: var(--envora-text);
+  font-weight: 550;
+}
+.envora-shell .header-account-button small {
+  font-size: 12px;
+  color: var(--envora-muted);
+}
+.envora-shell .header-account-button i {
+  color: var(--envora-muted);
+  font-style: normal;
+}
+.envora-shell .team-workspace {
+  gap: 17px;
+  min-height: 0;
+}
+.envora-shell .team-role-panel {
+  width: 170px;
+  min-width: 170px;
+  background: transparent !important;
+  border: 0 !important;
+  border-right: 1px solid var(--envora-border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 15px 0 0;
+}
+.envora-shell .team-role-heading {
+  padding: 8px 0 16px;
+  border-color: var(--envora-border);
+}
+.envora-shell .team-role-heading-icon {
+  display: none;
+}
+.envora-shell .team-role-heading b {
+  font-size: 14px;
+  color: var(--envora-text);
+}
+.envora-shell .team-role-heading small {
+  font-size: 12px;
+  color: var(--envora-muted);
+}
+.envora-shell .team-toolbar {
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 0 0 16px !important;
+  min-height: 34px;
+  height: auto;
+  background: none;
+  border: 0;
+}
+.envora-shell .team-toolbar-actions {
+  margin-left: auto;
+  gap: 8px;
+}
+.envora-shell .team-search {
+  min-width: 150px;
+  max-width: 260px;
+  flex: 1;
+}
+.envora-shell .team-group-select {
+  width: 140px !important;
+}
+.envora-shell .team-role-item {
+  border-radius: 6px;
+  color: var(--envora-muted);
+}
+.envora-shell .team-role-item.active {
+  background: var(--envora-blue-soft);
+  color: var(--envora-blue);
+  box-shadow: none;
+}
+.envora-shell .team-table-panel {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.envora-shell .kernel-name-cell,
+.envora-shell .team-member-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.envora-shell .kernel-name-cell > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.envora-shell .kernel-name-cell b {
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--envora-text);
+}
+.envora-shell .kernel-name-cell small {
+  font-size: 12px;
+  color: var(--envora-muted);
+  max-width: 240px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.envora-shell .kernel-cube {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--envora-blue-soft);
+  color: var(--envora-muted);
+  display: grid;
+  place-items: center;
+}
+.envora-shell .kernel-cube svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+}
+.envora-shell .team-member-cell > span {
+  height: 29px;
+  width: 29px;
+  border-radius: 50%;
+  background: var(--envora-blue-soft);
+  color: var(--envora-muted);
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+}
+.envora-shell .team-member-cell b {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--envora-text);
+}
+.envora-shell .team-grid-center,
+.envora-shell .kernel-grid-action {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.envora-shell .team-date {
+  font-size: 12px;
+  color: var(--envora-muted);
+}
+.envora-shell .team-role-tag,
+.envora-shell .extension-source-tag,
+.envora-shell .team-owner-group {
+  border: 1px solid var(--envora-border);
+  border-radius: 4px;
+  background: var(--envora-canvas);
+  color: var(--envora-muted);
+  font-size: 12px;
+  box-shadow: none;
+}
+.envora-shell .team-status.active,
+.envora-shell .kernel-local-ready,
+.envora-shell .extension-status.ready {
+  color: var(--envora-text);
+  background: var(--envora-canvas);
+  font-size: 12px;
+}
+.envora-shell .team-environment-count {
+  color: var(--envora-muted);
+  font-weight: 500;
+}
+.envora-shell .team-row-edit {
+  color: var(--envora-text);
+  font-size: 13px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.envora-shell .team-protected-account {
+  font-size: 12px;
+  color: var(--envora-muted);
+}
+.envora-shell .team-row-actions {
+  display: flex;
+  gap: 6px;
+}
+.envora-shell .team-member-group-primary {
+  background: var(--envora-canvas);
+  border-color: var(--envora-border);
+  box-shadow: none;
+  color: var(--envora-muted);
+}
+.envora-shell .team-member-group-primary i {
+  background: var(--envora-muted);
+  box-shadow: none;
+}
+.envora-shell .team-member-group-more-count {
+  background: var(--envora-blue-soft);
+  color: var(--envora-muted);
+}
+.envora-shell .environment-name-button {
+  color: var(--envora-text) !important;
+  font-weight: 400;
+}
+.envora-shell .environment-id-cell {
+  font-family: "Consolas", monospace;
+  font-size: 12px;
+  color: var(--envora-muted);
+}
+.envora-shell .environment-group-tag {
+  background: var(--envora-canvas);
+  color: var(--envora-muted);
+  border: 1px solid var(--envora-border);
+}
+.envora-shell .editable-table-cell.empty-editable-cell {
+  color: var(--envora-muted);
+}
+.envora-shell .group-name-cell b {
+  font-weight: 500;
+  color: var(--envora-text);
+}
+.envora-shell .group-avatar {
+  background: var(--envora-blue-soft);
+  color: var(--envora-muted);
+  box-shadow: none;
+}
+.envora-shell .group-environment-count {
+  color: var(--envora-text);
+}
+.envora-shell .audit-category-tabs {
+  gap: 4px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--envora-border);
+  padding-bottom: 10px;
+}
+.envora-shell .audit-category-tabs button {
+  color: var(--envora-muted);
+  font-size: 13px;
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  box-shadow: none;
+}
+.envora-shell .audit-category-tabs button.active {
+  color: var(--envora-text);
+  background: var(--envora-blue-soft);
+}
+.envora-shell .audit-actor > span {
+  background: var(--envora-blue-soft);
+  color: var(--envora-muted);
+  border-radius: 50%;
+}
+.envora-shell .audit-actor b {
+  font-weight: 500;
+  font-size: 14px;
+}
+.envora-shell .audit-result.success {
+  background: #eef5e5;
+  color: #7a9b58;
+}
+.envora-shell .audit-action {
+  color: var(--envora-text);
+  font-weight: 500;
+}
+.envora-shell .window-arrange-card,
+.envora-shell .sync-config-card,
+.envora-shell .sync-status-card,
+.envora-shell .api-card,
+.envora-shell .api-capability-card,
+.envora-shell .block {
+  border: 1px solid var(--envora-border) !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+.envora-shell .sync-card-heading > div > span {
+  background: var(--envora-blue-soft);
+  color: var(--envora-muted);
+}
+.envora-shell .sync-card-heading h3 {
+  color: var(--envora-text);
+  font-size: 14px;
+}
+.envora-shell .sync-card-heading p {
+  color: var(--envora-muted);
+  font-size: 13px;
+}
+.envora-shell .arrange-modes button.active {
+  border-color: var(--envora-muted);
+  background: var(--envora-canvas);
+  box-shadow: none;
+}
+.envora-shell .api-capability-card:hover {
+  border-color: var(--envora-muted);
+  transform: translateY(-2px);
+}
+.envora-shell .api-capability-card small {
+  color: var(--envora-muted);
+}
+.envora-shell .api-page,
+.envora-shell .sync-page {
+  overflow-y: auto;
+}
+.envora-shell .create .create-layout {
+  gap: 18px;
+}
+.envora-shell .create .block {
+  padding: 20px;
+}
+.envora-shell .el-tabs__item.is-active {
+  color: var(--envora-blue);
+}
+.envora-shell .el-tabs__active-bar {
+  background: var(--envora-muted);
+}
+body .el-dialog {
+  border: 1px solid var(--envora-border);
+  border-radius: 12px !important;
+  box-shadow: 0 22px 80px rgba(var(--envora-shadow-rgb), 0.141) !important;
+  padding: 24px;
+  background: #fff;
+}
+body .el-dialog__header {
+  height: auto;
+  min-height: 0;
+  padding: 0 0 18px;
+  margin: 0;
+  background: none;
+  border-bottom: 1px solid var(--envora-border);
+  box-shadow: none;
+  backdrop-filter: none;
+  display: block;
+}
+body .el-dialog__title {
+  font-size: 17px;
+  color: var(--envora-text);
+  font-weight: 550;
+}
+body .el-dialog__body {
+  padding: 18px 0 0;
+  color: var(--envora-muted);
+}
+body .el-dialog__footer {
+  padding: 18px 0 0;
+}
+body .el-overlay {
+  background: rgba(var(--envora-shadow-rgb), 0.282);
+}
+body .el-message-box {
+  border-radius: 12px;
+  border: 1px solid var(--envora-border);
+  box-shadow: 0 20px 60px rgba(var(--envora-shadow-rgb), 0.141);
+}
+.envora-command-dialog .el-dialog__header {
+  display: none !important;
+}
+.envora-command-dialog .el-dialog__body {
+  padding: 0 !important;
+}
+.envora-command-dialog {
+  padding: 20px !important;
+}
+.envora-shell .content {
+  padding: 0 10px 10px !important;
+  display: flex !important;
+  flex-direction: column;
+  overflow: hidden !important;
+  box-sizing: border-box;
+}
+.envora-shell .content.sync-page,
+.envora-shell .content.api-page {
+  overflow: auto !important;
+  gap: 18px;
+}
+.envora-shell .kernel-toolbar {
+  height: auto !important;
+  min-height: 0 !important;
+}
+.envora-shell .team-workspace {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 10px;
+  flex: 1;
+  height: auto !important;
+  min-height: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  overflow: hidden;
+}
+.envora-shell .team-member-panel {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  padding: 0 !important;
+}
+.envora-shell .team-toolbar {
+  position: static !important;
+  top: auto;
+  left: auto;
+  right: auto;
+  height: auto !important;
+  min-height: 0 !important;
+  z-index: auto;
+  display: flex;
+  box-shadow: none !important;
+  flex-shrink: 0;
+}
+.envora-shell .team-role-panel {
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+.envora-shell .team-role-all,
+.envora-shell .team-role-row {
+  color: var(--envora-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  box-shadow: none;
+}
+.envora-shell .team-role-all.active,
+.envora-shell .team-role-row.active {
+  background: var(--envora-blue-soft);
+  color: var(--envora-blue);
+}
+.envora-shell .team-role-note {
+  border: 1px solid var(--envora-border);
+  background: var(--envora-blue-soft);
+  color: var(--envora-muted);
+  border-radius: 8px;
+}
+.envora-shell .team-role-note i {
+  background: var(--envora-muted);
+}
+.envora-shell .team-role-note p {
+  color: var(--envora-muted);
+}
+.envora-shell .team-role-create {
+  color: var(--envora-text);
+  border-color: var(--envora-border);
+  background: var(--envora-canvas);
+}
+.envora-shell .team-role-panel > button,
+.envora-shell .team-group-row > button {
+  color: var(--envora-muted);
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.envora-shell .team-role-panel > button.active,
+.envora-shell .team-group-row.active {
+  background: var(--envora-blue-soft);
+  color: var(--envora-blue);
+  box-shadow: none;
+}
+.envora-shell .team-role-panel .team-add-group {
+  border: 1px solid var(--envora-border);
+  background: var(--envora-canvas);
+  color: var(--envora-text);
+}
+.envora-shell .team-role-panel > button b {
+  background: var(--envora-canvas);
+  color: var(--envora-muted);
+}
+.envora-shell .team-filter-group {
+  width: 145px !important;
+  flex: 0 0 145px;
+}
+.envora-shell .team-toolbar .el-input__wrapper,
+.envora-shell .team-toolbar .el-select__wrapper {
+  background: #fff;
+  border-radius: 6px;
+  font-size: 13px;
+}
+@keyframes envora-page-in {
+  from {
+    opacity: 0.5;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 1250px) {
+  .envora-shell {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+  .envora-shell .content,
+  .envora-shell .create {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .envora-shell .team-role-panel {
+    width: 140px;
+    min-width: 140px;
+  }
+  .envora-shell .team-toolbar-actions {
+    gap: 5px;
+  }
+  .envora-shell .team-toolbar .el-button {
+    padding-inline: 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+body .el-dialog,
+body .el-message-box {
+  border-radius: 10px !important;
+  box-shadow: 0 12px 40px rgba(var(--envora-shadow-rgb), 0.12) !important;
+}
+
+
+.envora-sidebar .rail-footer { padding: 6px 0 0; }
+.envora-sidebar .rail-footer .el-dropdown { width: 100%; }
+.envora-shell .sidebar-account-button { width: 100%; min-width: 0; padding: 2px 6px; height: 38px; min-height: 38px; border: 0; border-radius: 8px; }
+.envora-shell .sidebar-account-button:hover { background: var(--envora-canvas); }
+.sidebar-account-button > span { flex-shrink: 0; }
+.sidebar-account-button > div { flex: 1; min-width: 0; overflow: hidden; }
+.sidebar-account-button b { white-space: nowrap; }
+.envora-sidebar.collapsed .sidebar-account-button { padding: 0; justify-content: center; }
+.envora-sidebar.collapsed .sidebar-account-button > div,
+.envora-sidebar.collapsed .sidebar-account-button > i { display: none; }
+
+.envora-shell .content .envora-pagination { min-height: 56px; }
+.envora-shell .environment-id-cell { font-size: 14px; color: var(--envora-text); }
+.envora-shell .account-platform-cell.empty-editable-cell { color: var(--envora-blue); }
+
+body .header-account-dropdown.el-popper { min-width: 0 !important; width: 188px !important; box-sizing: border-box; }
+body .header-account-dropdown .el-dropdown-menu__item { height: 34px; }
+
+/* Override the generic table-page flex layout for the collaboration grid. */
+.envora-shell .content.sync-page { display: grid !important; grid-template-rows: auto minmax(420px, 1fr); align-content: stretch; }
+@media(max-width: 1200px) { .envora-shell .content.sync-page { grid-template-rows: auto auto; } }
+
+/* API workspace: separate navigation, documentation and request runner. */
+.envora-shell .content.api-docs-page { padding: 12px !important; gap: 12px; background: #f4f6fb; }
+.api-workspace-bar { display:flex; flex-shrink:0; align-items:center; justify-content:space-between; gap:16px; padding:16px 20px; background:#fff; border:1px solid #dce5f2; border-radius:12px; }
+.api-workspace-title { display:flex; align-items:center; gap:12px; color:#356df3; }
+.api-workspace-title > div { display:grid; gap:4px; }
+.api-workspace-title b { color:var(--envora-ink); font-size:19px; }
+.api-workspace-title small { color:var(--envora-muted); font-size:12px; }
+.api-local-address { display:flex;flex:1;min-width:0;align-items:center;justify-content:flex-end;gap:16px; }
+.api-connection-summary { display:flex;align-items:center;min-width:0;min-height:34px;box-sizing:border-box;border:1px solid #e2e8f2;border-radius:7px;background:#f8faff; }
+.api-service-status { display:inline-flex;align-items:center;gap:6px;padding:0 10px;color:#25846c;font-size:12px;white-space:nowrap;flex-shrink:0; }
+.api-service-status i { width:6px;height:6px;border-radius:50%;background:currentColor; }
+.api-connection-summary code { min-width:0;padding:0 10px;border-left:1px solid #e2e8f2;color:var(--envora-text);font-size:12px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.api-header-actions { display:flex;align-items:center;gap:8px;flex-shrink:0; }
+.envora-shell .api-header-actions .el-button { width:104px;min-width:104px;height:34px;box-sizing:border-box;margin:0;padding:0 12px;border-radius:7px;font-size:13px; }
+.api-header-actions .el-button svg { margin-right:6px;flex-shrink:0; }
+.envora-shell .api-explorer-standalone { display:grid; grid-template-columns:210px minmax(0,1fr) 340px; min-width:0; gap:12px; border:0; border-radius:0; background:transparent; box-shadow:none; }
+.envora-shell .api-explorer-standalone > * { min-width:0; border:1px solid #dce5f2; border-radius:12px; background:#fff; overflow:hidden; }
+.envora-shell .api-explorer-standalone .api-explorer-nav { padding:16px 10px; }
+.envora-shell .api-explorer-standalone .api-explorer-main { padding:24px; overflow-y:auto; }
+.envora-shell .api-explorer-nav button { padding:10px; gap:6px; min-height:42px; }
+.envora-shell .api-explorer-nav button.active { color:#356df3; background:#edf3ff; box-shadow:inset 3px 0 #356df3; }
+.envora-shell .api-explorer-nav button b.get, .envora-shell .api-route b.get, .envora-shell .api-debug-route b.get { color:#178265; background:#e9f8f1; }
+.envora-shell .api-explorer-nav button b.post, .envora-shell .api-route b.post, .envora-shell .api-debug-route b.post { color:#346bdd; background:#edf3ff; }
+.envora-shell .api-explorer-nav button b.delete, .envora-shell .api-route b.delete, .envora-shell .api-debug-route b.delete { color:#d84957; background:#fff0f2; }
+.envora-shell .api-title-line h2 { font-size:23px !important; color:var(--envora-ink); }
+.envora-shell .api-heading-kicker { color:var(--envora-muted); font-size:12px; }
+.envora-shell .api-route { background:#f6f9ff; border:1px solid #dce7f6; border-radius:9px; padding:14px; }
+.envora-shell .api-code-tabs { height:44px; padding:5px; background:#f5f8fd; }
+.envora-shell .api-code-tabs button { min-width:65px; font-size:12px; }
+.envora-shell .api-sample-code { background:#18283f; color:#d8e7ff; }
+.envora-shell .api-sample-code pre { font-size:12px; }
+.envora-shell .api-debug-header { background:#eef4ff; min-height:72px; flex-basis:72px; }
+.envora-shell .api-debug-result { flex-basis:32%; border-top:1px solid #dce5f2; }
+.envora-shell .api-debug-result pre { background:#f8faff; font-size:12px; }
+.envora-shell .api-debug-route { flex-wrap:wrap; }
+@media(max-width:1250px) { .envora-shell .api-explorer-standalone { grid-template-columns:180px minmax(0,1fr) 300px; gap:8px; } }
+@media(max-width:1180px) { .envora-shell .api-workspace-bar { flex-wrap:wrap;gap:12px; } .api-local-address { flex-basis:100%;justify-content:space-between; } .api-connection-summary { flex:1; } }
+.api-port-settings { display:grid;gap:12px;padding:8px; }
+.api-port-settings .el-input-number { width:100%; }
+.api-port-settings .el-button { margin:0; }
+.api-port-settings small { color:var(--envora-muted);line-height:1.6; }
+.api-service-status.api-offline { color:#c74750; }
+
+/* API reference layout: compact directory, tabular docs, independent runner sections. */
+.envora-shell .api-workspace-bar { padding:10px 16px;border-radius:10px; }
+.envora-shell .api-workspace-title small { display:none; }
+.envora-shell .api-explorer-standalone { grid-template-columns:210px minmax(0,1fr) 380px;gap:10px; }
+.envora-shell .api-doc-brand { display:none; }
+.envora-shell .api-explorer-nav { background:linear-gradient(180deg,#fff,#f5f9ff); }
+.envora-shell .api-explorer-nav button > svg { color:#5876a1;flex:0 0 16px; }
+.envora-shell .api-explorer-nav button > span { flex:1; }
+.envora-shell .api-explorer-nav-title { margin-top:10px;padding-top:16px;border-top:1px solid #edf2fa;letter-spacing:0; }
+.envora-shell .api-explorer-nav button.active { background:linear-gradient(90deg,#e4efff,#f5f9ff); }
+.envora-shell .api-explorer-standalone .api-explorer-main { padding:20px; }
+.envora-shell .api-explorer-heading { padding-bottom:10px; }
+.envora-shell .api-heading-kicker { font-size:12px;color:var(--envora-muted); }
+.envora-shell .api-title-line { margin-top:10px; }
+.envora-shell .api-title-line h2 { font-size:23px !important; }
+.envora-shell .api-title-line .get { color:#138469;background:#e5f8f0; }
+.envora-shell .api-title-line .post { color:#326df3;background:#edf3ff; }
+.envora-shell .api-route { flex-wrap:wrap;gap:9px;padding:12px;background:#f8faff;margin-bottom:18px; }
+.envora-shell .api-route code { min-width:0;word-break:break-all;font-size:12px; }
+.envora-shell .api-subtitle { margin:18px 0 10px;font-size:14px !important; }
+.api-param-columns { display:grid;grid-template-columns:100px 60px minmax(0,1fr) 40px;gap:8px;padding:8px 12px;background:#fafcff;color:var(--envora-muted);font-size:11px; }
+.envora-shell .api-param-row { grid-template-columns:100px 60px minmax(0,1fr) 40px;gap:8px;padding:10px 12px;font-size:12px; }
+.envora-shell .api-param-title { background:#f2f6fc;padding:10px 12px;font-size:12px; }
+.envora-shell .api-code-tabs { height:40px; }
+.envora-shell .api-code-tabs button.active { background:#356df3;color:white;box-shadow:none; }
+.envora-shell .api-code-tabs button.active span { color:white; }
+.envora-shell .api-sample-code { min-height:120px;max-height:260px;background:linear-gradient(120deg,#182c45,#233750); }
+.envora-shell .api-sample-code pre { padding:18px;font-size:12px; }
+.envora-shell .api-sample-code > button { position:sticky;float:right;bottom:10px;margin:0 10px 10px;background:#324761;border:0; }
+.envora-shell .api-debug-panel { background:transparent;border:0;gap:0; }
+.envora-shell .api-debug-header { background:white;border:1px solid #dce5f2;border-bottom:0;border-radius:12px 12px 0 0;min-height:70px; }
+.envora-shell .api-debug-route { margin:0;padding:12px;background:white;border-left:1px solid #dce5f2;border-right:1px solid #dce5f2;gap:8px; }
+.envora-shell .api-debug-scroll { flex:1 1 45%;padding:0 14px 14px;background:white;border:1px solid #dce5f2;border-top:0;border-radius:0 0 12px 12px; }
+.api-config-heading { display:flex;align-items:center;gap:8px;background:#f2f6fc;padding:10px;border-radius:7px;color:var(--envora-ink);font-size:13px;font-weight:600; }
+.envora-shell .api-debug-section { padding:12px 0; }
+.envora-shell .api-debug-result { flex:1 1 45%;margin-top:10px;border:1px solid #dce5f2;border-radius:12px;overflow:hidden;min-height:220px; }
+.envora-shell .api-debug-result h4 { display:flex;align-items:center;gap:6px; }
+.envora-shell .api-debug-result > div > span { padding:4px 7px;background:#edf4ff;color:#356df3;border-radius:6px; }
+.envora-shell .api-debug-result pre { background:#f7faff;line-height:1.8; }
+@media(max-width:1300px) { .envora-shell .api-explorer-standalone { grid-template-columns:180px minmax(0,1fr) 320px; } }
+.envora-shell .api-debug-result h4 { white-space:nowrap;flex-shrink:0; }
+.envora-shell .api-debug-result h4 > svg { width:16px;height:16px;flex:0 0 16px; }
+.envora-shell .api-explorer-nav button > span { overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px; }
+.envora-shell .api-debug-route { box-sizing:border-box;width:100%; }
+/* Reference-aligned API visual hierarchy and iconography. */
+.envora-shell .api-explorer-standalone { grid-template-columns:210px minmax(0,1.42fr) minmax(360px,1fr); }
+.envora-shell .api-explorer-nav-title { justify-content:flex-start;gap:8px;color:var(--envora-text); }
+.envora-shell .api-explorer-nav-title > span { margin-left:auto; }
+.envora-shell .api-explorer-nav button { gap:12px;min-height:39px; }
+.envora-shell .api-heading-kicker, .envora-shell .api-subtitle { display:flex;align-items:center;gap:8px; }
+.envora-shell .api-subtitle svg, .api-address-title svg { color:#405f94;flex-shrink:0; }
+.api-address-title { display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650;background:#f8faff;padding:12px 12px 0;border:1px solid #e0e8f5;border-bottom:0;border-radius:8px 8px 0 0; }
+.envora-shell .api-route { margin-top:0;border-top:0;border-radius:0 0 8px 8px;padding:10px 12px 12px; }
+.envora-shell .api-route > b { display:none; }
+.envora-shell .api-route code { flex:1;padding:8px 10px;border:1px solid #dee7f7;border-radius:5px;background:white; }
+.envora-shell .api-route button { display:grid;place-items:center;width:32px;height:32px;padding:0;background:#edf3ff;border-radius:5px; }
+.envora-shell .api-param-row { min-height:34px !important;padding:7px 10px !important; }
+.envora-shell .api-param-title { padding:8px 10px; }
+.envora-shell .api-param-columns { padding:6px 10px; }
+.envora-shell .api-title-line h2 { font-size:24px !important; }
+.envora-shell .api-explorer-heading p { font-size:13px;line-height:1.65; }
+.envora-shell .api-sample-code { min-height:120px; }
+.envora-shell .api-sample-code > button { display:flex;align-items:center;gap:5px;position:absolute;top:10px;right:10px;bottom:auto;float:none;margin:0;font-size:11px; }
+.envora-shell .api-sample-code pre { padding:44px 14px 14px; }
+.envora-shell .api-debug-header { flex-basis:68px;min-height:68px;padding:14px 16px; }
+.envora-shell .api-debug-route { padding:10px 14px; }
+.envora-shell .api-debug-route .el-button { min-width:82px;height:36px; }
+.envora-shell .api-debug-section h4 { font-size:12px; }
+.envora-shell .api-debug-header-row { border:1px solid #e4ebf8;border-radius:5px;grid-template-columns:16px 90px minmax(0,1fr);padding:0 8px;min-height:34px; }
+.envora-shell .api-debug-header-row b,.envora-shell .api-debug-header-row code { font-size:12px; }
+.envora-shell .api-debug-result > div { min-height:46px; }
+
+/* One request card; response uses the remaining height. */
+.envora-shell .api-explorer-standalone > .api-debug-panel { border:0;background:transparent;overflow:hidden;display:flex;flex-direction:column;gap:12px; }
+.api-request-card { display:flex;flex-direction:column;flex:0 1 auto;min-height:0;max-height:62%;overflow:hidden;background:#fff;border:1px solid #dce5f2;border-radius:12px; }
+.envora-shell .api-request-card .api-debug-header { border:0;border-radius:0;flex:0 0 auto;min-height:64px; }
+.envora-shell .api-request-card .api-debug-route { margin:0 14px 12px;width:auto;padding:8px 10px;border:1px solid #e2eaf7;border-radius:7px;background:#fafcff;flex-shrink:0; }
+.envora-shell .api-request-card .api-debug-scroll { flex:0 1 auto;min-height:0;border:0;border-radius:0;padding:0 14px 14px;overflow-y:auto; }
+.envora-shell .api-request-card .api-debug-section:last-of-type { border-bottom:0;padding-bottom:0; }
+.envora-shell .api-debug-panel > .api-debug-result { flex:1 1 0;margin:0;min-height:180px; }
+.envora-shell .api-explorer-standalone.is-runner-hidden { grid-template-columns:210px minmax(0,1fr); }
+@media(max-width:1300px) { .envora-shell .api-explorer-standalone.is-runner-hidden { grid-template-columns:180px minmax(0,1fr); } }
+
+/* Wider API directory for readable endpoint names. */
+.envora-shell .api-explorer-standalone { grid-template-columns:260px minmax(0,1.42fr) minmax(360px,1fr); }
+.envora-shell .api-explorer-standalone.is-runner-hidden { grid-template-columns:260px minmax(0,1fr); }
+.envora-shell .api-explorer-nav button { min-height:42px; }
+.envora-shell .api-explorer-nav button > span { font-size:13px; }
+.envora-shell .api-subtitle { justify-content:flex-start; }
+@media(max-width:1300px) {
+  .envora-shell .api-explorer-standalone { grid-template-columns:230px minmax(0,1fr) 320px; }
+  .envora-shell .api-explorer-standalone.is-runner-hidden { grid-template-columns:250px minmax(0,1fr); }
+}
+
+.envora-shell .api-code-tabs button { display:inline-flex;align-items:center;justify-content:center;gap:7px; }
+.envora-shell .api-code-tabs button svg { flex-shrink:0;color:#356df3; }
+.envora-shell .api-code-tabs button.active svg { color:#fff; }
+
+/* Shared typography also covers teleported dialogs and native form controls. */
+:root { --el-font-family:var(--font-sans); --font-family:var(--font-sans); --font-mono:var(--font-sans); }
+body, body * { font-family:var(--font-sans) !important; }
+
+.environment-name-button .environment-browser-icon { flex-shrink:0;color:var(--envora-blue);vertical-align:middle; }
+

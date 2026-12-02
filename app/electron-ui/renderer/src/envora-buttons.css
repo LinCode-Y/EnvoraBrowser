@@ -1,0 +1,41 @@
+:root {
+  --envora-button-primary: linear-gradient(135deg, #5489ff 0%, #356df3 52%, #2853d8 100%);
+}
+/* Native icon slots replace the action icon while loading, preserving spacing. */
+.el-button > .el-icon { flex-shrink: 0; }
+.el-button > .el-icon + span { margin-left: 6px; }
+/* Gradients are reserved for primary action buttons, never navigation or text controls. */
+html body #app .el-button--primary:not(.is-text):not(.is-link),
+html body .el-overlay .el-button--primary:not(.envora-danger-button):not(.is-text):not(.is-link),
+html body #app .rail-create-main,
+html body #app .auth-submit,
+html body #app .update-confirm-actions button.primary {
+  background-image: var(--envora-button-primary) !important;
+}
+
+/* Stronger blue gradient for the highlighted creation and launch actions. */
+html body #app .rail-create-main,
+html body #app .environment-action-button.el-button--primary:not(.is-text):not(.is-link) {
+  background-image: linear-gradient(110deg, #08b9eb 0%, #287bf5 50%, #5146e5 100%) !important;
+}
+html body #app .rail-create-main:hover,
+html body #app .environment-action-button.el-button--primary:not(.is-text):not(.is-link):hover {
+  background-image: linear-gradient(110deg, #06a6d5 0%, #216de2 50%, #4438ce 100%) !important;
+}
+
+
+html body #app .envora-batch-row .batch-close-button { color: #59677b !important; background: #f2f5f9 !important; border-color: #cbd5e1 !important; }
+html body #app .envora-batch-row .move-group-button,
+html body #app .team-group-manager-button { color: #168477 !important; background: #edf9f6 !important; border-color: #9ed8cb !important; }
+html body #app .envora-batch-row .batch-assign-button { color: #356df3 !important; background: #eff4ff !important; border-color: #bfd0ff !important; }
+html body #app .envora-batch-row .batch-delete-button { color: #cb5262 !important; background: #fff1f3 !important; border-color: #efb5bf !important; }
+
+/* Keep the focus, action and menu controls on the same centerline. */
+html body #app .environment-actions-column .row-actions { display: inline-flex; align-items: center; vertical-align: middle; gap: 8px; padding: 0; height: 32px; }
+html body #app .environment-actions-column .focus-environment-button,
+html body #app .environment-actions-column .more-action { height: 32px; width: 24px; min-width: 24px; flex: 0 0 24px; margin: 0; }
+html body #app .environment-actions-column .el-dropdown { display: inline-flex; align-items: center; height: 32px; vertical-align: middle; }
+html body #app .environment-action-button.el-button--danger { background: #ef4444 !important; border-color: #ef4444 !important; color: #fff !important; box-shadow: none; }
+html body #app .environment-action-button.el-button--danger:hover { background: #dc2626 !important; border-color: #dc2626 !important; }
+
+.envora-shell .batch-sync-button{color:#356df3;border-color:#b8cafa;background:#f0f5ff}.sync-setup-summary{color:#8391a7;font-size:12px;line-height:1.8;margin:0 0 20px}.sync-setup-followers{display:flex;flex-wrap:wrap;gap:8px;max-height:180px;overflow:auto}

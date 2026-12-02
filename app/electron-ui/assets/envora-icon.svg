@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 416 416" role="img" aria-labelledby="title">
+  <title id="title">Envora application icon — rounded symbol</title>
+  <g transform="translate(68 32)">
+    <path fill="#392B46" d="M174 1C212-2 242 20 242 55C242 92 215 113 185 123C157 133 130 141 109 163C94 179 85 200 78 223C73 241 54 241 38 234C10 223-2 196 0 164C2 123 28 92 58 67C96 36 137 8 174 1Z"/>
+    <path fill="#A9B5F6" d="M221 121C246 120 269 140 276 164C291 211 268 258 235 287C205 314 164 337 128 347C94 357 61 354 47 333C32 312 39 283 58 266C71 254 91 250 109 242C145 226 168 202 183 172C194 150 199 124 221 121Z"/>
+  </g>
+</svg>
