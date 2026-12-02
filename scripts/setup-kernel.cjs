@@ -26,7 +26,7 @@ async function validArchive(file) {
   }
   fs.mkdirSync(path.dirname(archive), { recursive: true });
   if (!await validArchive(archive)) {
-    const url = `https://github.com/LinCode-Y/EnvoraBrowser/releases/download/v1.1.92/${metadata.fileName}`;
+    const url = `https://github.com/LinCode-Y/EnvoraBrowser/releases/download/v1.1.93/${metadata.fileName}`;
     console.log(`Downloading ${metadata.fileName}`);
     const response = await fetch(url, { signal: AbortSignal.timeout(600000) });
     if (!response.ok || !response.body) throw new Error(`Kernel download failed: HTTP ${response.status}`);

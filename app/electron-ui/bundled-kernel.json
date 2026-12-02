@@ -4,7 +4,7 @@
   "version": "158.0.8127.37",
   "platform": "windows-x64",
   "fileName": "Envora-Chromium-158.0.8127.37-win-x64.zip",
-  "sizeBytes": 238900707,
-  "checksum": "66ca4c7357ab1730b24602dbb25f415d83006ec90cc8bd5648774d119ddd201c",
-  "chromeDllSha256": "b4fecaca4eb54375065586268ba4724f5627cb1bc7bf8e4335db0d68a747466f"
+  "sizeBytes": 238902913,
+  "checksum": "4f22aa25e8610b6cd323f5fb0b9af590bd2ab9f9334e732f0141a82761cf502f",
+  "chromeDllSha256": "bce212d0cc1b0e9490d38929269016f14394abb52500a0ad8e7b6476a6e8273d"
 }
