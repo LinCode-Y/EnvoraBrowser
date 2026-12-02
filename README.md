@@ -1,16 +1,16 @@
 <p align="center">
-  <img src="docs/images/hero.svg" alt="Envora — 独立环境，自在管理" width="100%" />
+  <img src="docs/images/hero.svg" alt="Envora 指纹浏览器 — 独立环境，自在管理" width="100%" />
 </p>
 
 <p align="center">
   <a href="https://github.com/LinCode-Y/EnvoraBrowser/releases/latest"><img src="https://img.shields.io/github/v/release/LinCode-Y/EnvoraBrowser?style=flat-square&color=7367d8&label=Release" alt="Latest release" /></a>
   <img src="https://img.shields.io/badge/Platform-Windows%20x64-497cdb?style=flat-square" alt="Windows x64" />
   <img src="https://img.shields.io/badge/Kernel-Chromium%20158-7989cf?style=flat-square" alt="Chromium 158" />
-  <a href="LICENSE"><img src="https://img.shields.io/badge/Manager-GPL--3.0--only-4d9b85?style=flat-square" alt="Manager license: GPL-3.0-only" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/App_Source-GPL--3.0--only-4d9b85?style=flat-square" alt="应用源码许可：GPL-3.0-only" /></a>
 </p>
 
 <p align="center">
-  <b>在本机创建、组织和管理浏览器环境，让工作空间井然有序。</b><br />
+  <b>Envora 指纹浏览器，为每个任务建立独立的浏览器环境。</b><br />
   独立配置与站点数据 · 代理管理 · 分组与标签整理 · 本地自动化 API
 </p>
 
@@ -31,7 +31,7 @@
 | 为环境分别管理配置、Cookie、网站账号与本地存储。 | 配置 HTTP / SOCKS5 代理，查看出口地址与连接状态。 | 即时筛选、常用环境、批量操作与托盘菜单。 |
 | 通过分组、标签和备注整理不同任务。 | 将代理关联到环境，集中维护网络配置。 | 支持导入导出、扩展管理与本地自动化 API。 |
 
-Envora 使用 **Electron + Vue 3** 构建管理界面，配合独立分发的定制 Chromium 内核。环境工作台内置官方项目入口，可直接获取免费版本、更新和项目说明。
+Envora 是一款面向 **Windows** 的指纹浏览器，使用 **Electron + Vue 3** 构建应用界面，配合独立分发的定制 Chromium 内核。环境工作台内置官方项目入口，可直接获取免费版本、更新和项目说明。
 
 ## 界面预览
 
@@ -109,7 +109,7 @@ cd EnvoraBrowser
 # 下载并校验预编译内核
 node scripts/setup-kernel.cjs
 
-# 安装依赖并启动管理器
+# 安装依赖并启动指纹浏览器
 cd app/electron-ui
 npm ci
 npm run dev
@@ -126,7 +126,7 @@ npm run dev
 npm run package:bundled
 ```
 
-产物位于 `app/electron-ui/release/`。只编译管理器界面可运行 `npm run build`。
+产物位于 `app/electron-ui/release/`。只编译指纹浏览器界面可运行 `npm run build`。
 
 </details>
 
@@ -134,7 +134,7 @@ npm run package:bundled
 <summary><b>项目目录</b></summary>
 
 ```text
-app/electron-ui/     管理器源码与前端
+app/electron-ui/     指纹浏览器应用源码与前端
 app/*.ps1           本地启动脚本
 scripts/            预编译内核下载与校验
 kernel/README.md    内核获取说明
@@ -146,7 +146,7 @@ licenses/           第三方许可证
 
 ## 数据与配置
 
-环境数据保存在本机，可在软件设置中调整数据目录。源码仓库不包含实际运行环境、代理凭据、账号资料、Cookie 或个人备份；README 中的管理器截图只使用虚构演示数据。
+环境数据保存在本机，可在软件设置中调整数据目录。源码仓库不包含实际运行环境、代理凭据、账号资料、Cookie 或个人备份；README 中的指纹浏览器截图只使用虚构演示数据。
 
 不要将运行产生的 `data/` 或应用数据目录提交到 Git。IP 查询等外部服务可能需要自行配置服务凭据，本项目不附带 API 密钥。
 
@@ -154,11 +154,11 @@ licenses/           第三方许可证
 
 | 组成 | 分发方式 |
 | :--- | :--- |
-| **管理器** | 源码按 [GPL-3.0-only](LICENSE) 分发。 |
+| **指纹浏览器应用源码** | 源码按 [GPL-3.0-only](LICENSE) 分发。 |
 | **定制 Chromium 内核** | 仅提供编译好的二进制，不公开定制内核源码、补丁或修改记录。 |
 | **第三方组件** | 保留各自许可证，参见 [第三方声明](THIRD_PARTY_NOTICES.md) 与 [内核许可说明](licenses/KERNEL-NOTICE.md)。 |
 
-管理器源码 Copyright (C) 2026 LinCode-Y，按 GNU GPL v3（GPL-3.0-only）分发，不提供担保。分发管理器或其修改版本时须遵守该许可证，包括提供相应源码的要求。独立内核、依赖库与字体不因管理器许可证而被重新授权。
+指纹浏览器应用源码 Copyright (C) 2026 LinCode-Y，按 GNU GPL v3（GPL-3.0-only）分发，不提供担保。分发应用源码对应的软件或其修改版本时须遵守该许可证，包括提供相应源码的要求。独立内核、依赖库与字体不因应用源码许可证而被重新授权。
 
 ---
 

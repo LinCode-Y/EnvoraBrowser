@@ -1,6 +1,6 @@
 # Third-party notices
 
-- Manager code: GPL-3.0-only (LICENSE).
+- Application source: GPL-3.0-only (LICENSE).
 - Chromium runtime: separate executable; licenses/CHROMIUM-LICENSE.txt and licenses/CHROMIUM-THIRD-PARTY.html.
 - Electron: its distributed LICENSE and LICENSES.chromium.html are retained in the installer.
 - Outfit font: licenses/OUTFIT-OFL.txt.
