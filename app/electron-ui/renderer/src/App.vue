@@ -15,6 +15,8 @@ import { confirmAction, promptAction } from "./confirm-action";
 import NavGrid from "./components/EnvoraEnvironmentIcon.vue";
 import EnvoraWindowSyncIcon from "./components/EnvoraWindowSyncIcon.vue";
 import EnvoraTitlebar from "./components/EnvoraTitlebar.vue";
+import EnvoraUpdatePanel from "./components/EnvoraUpdatePanel.vue";
+import { useAppUpdates } from "./use-app-updates";
 import EnvoraSidebar from "./components/EnvoraSidebar.vue";
 import EnvoraPageHeader from "./components/EnvoraPageHeader.vue";
 import EnvoraDataTable from "./components/EnvoraDataTable.vue";
@@ -240,6 +242,7 @@ const kernelPageSize = ref(20);
 const teamCurrentPage = ref(1);
 const teamPageSize = ref(20);
 const currentSoftwareVersion = ref("");
+const updates = useAppUpdates({ onError: error => ElMessage.error(cleanIpcError(error)) });
 const groupDialogVisible = ref(false);
 const groupRemarkDialogVisible = ref(false);
 const groupRemarkSaving = ref(false);
@@ -4332,7 +4335,12 @@ onUnmounted(() =>
   <EnvoraTitlebar
     :version="currentSoftwareVersion"
     :title="pageMeta.title"
+    :update-label="updates.titleLabel"
+    @show-update="updates.dialogVisible = true"
   />
+  <EnvoraDialog v-model="updates.dialogVisible" title="软件更新" width="560px" align-center :close-on-click-modal="false" :close-on-press-escape="updates.state.status !== 'installing'" :show-close="updates.state.status !== 'installing'">
+    <EnvoraUpdatePanel :state="updates.state" :current-version="currentSoftwareVersion" :busy="updates.busy" :preferences-busy="updates.preferencesBusy" dialog @action="updates.run" @auto-check="updates.setAutoCheck" @dismiss="updates.dialogVisible = false" />
+  </EnvoraDialog>
   <div
     class="shell envora-shell"
     :class="{ 'sidebar-collapsed': sidebarCollapsed }"
@@ -5377,6 +5385,7 @@ onUnmounted(() =>
       </section>
       <section v-else-if="page === 'settings'" v-loading="softwareSettingsLoading" class="content software-settings-page">
         <div class="software-settings-grid">
+          <EnvoraUpdatePanel :state="updates.state" :current-version="currentSoftwareVersion" :busy="updates.busy" :preferences-busy="updates.preferencesBusy" @action="updates.run" @auto-check="updates.setAutoCheck" />
           <article class="software-settings-card storage-location-card">
             <div class="software-settings-card-head">
               <span><FolderOpened /></span>

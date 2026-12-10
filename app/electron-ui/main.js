@@ -65,6 +65,10 @@ const kernelInstallCoordinator = createKernelInstallCoordinator();
 let platformIsQuitting = false;
 let platformQuitReady = false;
 let platformQuitTask = null;
+let appUpdateService = null;
+let updateInstallGuard = null;
+let updateLaunchBlocked = false;
+let updateInstallAttempt = false;
 let automationApiServer = null;
 let windowSyncSession = null;
 let mainWindow = null;
@@ -119,6 +123,7 @@ if (!hasSingleInstanceLock) {
 }
 
 // Apply a pending root migration before opening encrypted stores or Chromium sessions.
+const initialUserDataDirectory = app.getPath('userData');
 let storageRoot;
 try {
   storageRoot = require('./storage-root').createStorageRoot(app.getPath('userData'), {
@@ -686,6 +691,110 @@ function installBrowserKernel() {
 }
 
 ipcMain.handle('app:version', () => app.getVersion());
+
+function requireUpdateWindow(event) {
+  if (!mainWindow || mainWindow.isDestroyed() || event.sender !== mainWindow.webContents || event.senderFrame !== event.sender.mainFrame) {
+    throw new Error('请在软件主窗口操作更新。');
+  }
+  if (!appUpdateService) throw new Error('更新服务正在启动，请稍后重试。');
+  return appUpdateService;
+}
+ipcMain.handle('app-update:state', event => requireUpdateWindow(event).getState());
+ipcMain.handle('app-update:check', event => requireUpdateWindow(event).check({ manual: true }));
+ipcMain.handle('app-update:download', event => requireUpdateWindow(event).download());
+ipcMain.handle('app-update:cancel', event => requireUpdateWindow(event).cancel());
+ipcMain.handle('app-update:preferences', (event, input) => requireUpdateWindow(event).setPreferences({ autoCheck: input?.autoCheck }));
+ipcMain.handle('app-update:install', async event => {
+  requireUpdateWindow(event);
+  await updateInstallGuard.run();
+  return appUpdateService.getState();
+});
+
+async function updateHasBusyEnvironments() {
+  if (environmentLaunchTasks.size || launchingEnvironmentIds.size || closingEnvironmentTasks.size || kernelInstallCoordinator.size) return true;
+  const rows = readEnvironments();
+  let processes;
+  try { processes = await windowsProcesses(); }
+  catch { throw new Error('无法确认浏览器是否已退出，请稍后重试安装。'); }
+  if (rows.some(row => row.profilePath && profileProcesses(processes, path.join(row.profilePath, 'profile')).length)) return true;
+  // Also guard a process that is still starting before its command line is visible.
+  if ([...environmentProcesses.values()].some(child => child.exitCode === null && !child.killed)) return true;
+  return (await Promise.all(rows.filter(row => row.automationPort).map(row => isPortOpen(row.automationPort)))).some(Boolean);
+}
+
+function initializeAppUpdates() {
+  const supported = app.isPackaged && process.platform === 'win32';
+  const updater = supported ? require('electron-updater').autoUpdater : null;
+  if (updater) {
+    updater.logger = {
+      info: message => appLog('info', 'application.update', { message: String(message) }),
+      warn: message => appLog('warn', 'application.update', { message: String(message) }),
+      error: message => appLog('error', 'application.update', { message: String(message) }),
+      debug: () => {}
+    };
+  }
+  appUpdateService = require('./app-update').createAppUpdateService({
+    updater, currentVersion: app.getVersion(), supported,
+    preferencesPath: path.join(app.getPath('userData'), 'app-update-settings.json'),
+    onState(state) {
+      if (updateInstallAttempt && state.status === 'error') {
+        platformIsQuitting = false;
+        platformQuitReady = false;
+        updateInstallGuard?.release();
+        if (mainWindow && !mainWindow.isDestroyed()) showMainWindow();
+        // Suppress only an already queued updater quit, not the user's next
+        // normal exit after an installer launch failure.
+        setImmediate(() => { updateInstallAttempt = false; });
+      }
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('app-update:state-changed', state);
+    }
+  });
+  updateInstallGuard = require('./update-install-guard').createUpdateInstallGuard({
+    getState: () => appUpdateService.getState(),
+    getBusy: updateHasBusyEnvironments,
+    setLaunchBlocked: value => { updateLaunchBlocked = value; },
+    getInstallationDirectory: () => path.dirname(app.getPath('exe')),
+    getProtectedPaths: () => {
+      const locations = softwareStorageLocations();
+      return [
+        initialUserDataDirectory, app.getPath('sessionData'),
+        ...['rootDirectory', 'configuredRootDirectory', 'dataDirectory', 'cacheDirectory', 'configuredCacheDirectory', 'environmentDirectory', 'kernelDirectory'].map(key => locations[key]),
+        ...readEnvironments().flatMap(row => [row.profilePath, row.configPath, row.previousProfilePath]),
+        ...environmentStorage.entries().flatMap(entry => [entry.runtime?.profilePath, entry.runtime?.configPath, entry.previousProfilePath]),
+        ...readExtensions().map(extension => extension.path)
+      ].filter(Boolean);
+    },
+    confirm: async () => {
+      const options = {
+        type: 'question', title: '重启并安装更新',
+        message: `安装 Envora v${appUpdateService.getState().version}？`,
+        detail: '软件将退出并安装更新，完成后重新打开。原来的环境、账号、代理和设置会保留。',
+        buttons: ['稍后安装', '重启并安装'], defaultId: 0, cancelId: 0, noLink: true
+      };
+      const result = await dialog.showMessageBox(mainWindow, options);
+      return result.response === 1;
+    },
+    flush: async () => {
+      await Promise.all([...environmentAutoCacheTasks.values(), ...componentDedupeTasks.values()]);
+      session.defaultSession.flushStorageData();
+      await session.defaultSession.cookies.flushStore();
+    },
+    install: () => {
+      // electron-updater starts NSIS before app.quit(). Complete all checks and
+      // flushes first, then bypass the normal asynchronous browser shutdown.
+      platformIsQuitting = true;
+      platformQuitReady = true;
+      updateInstallAttempt = true;
+      try { return appUpdateService.install(); }
+      catch (error) {
+        platformIsQuitting = false;
+        platformQuitReady = false;
+        throw error;
+      }
+    }
+  });
+  appUpdateService.start();
+}
 ipcMain.handle('kernels:download', async () => { await installBrowserKernel(); return listBrowserKernels(); });
 ipcMain.handle('kernels:list', () => listBrowserKernels());
 ipcMain.handle('extensions:list', () => readExtensions().map(extensionPublicRow));
@@ -2080,6 +2189,7 @@ async function openSavedEnvironment(id) {
   return row;
 }
 async function handleAutomationApi(request, response, settings) {
+  if (updateLaunchBlocked) return apiJson(response, 503, { error: '正在准备安装更新，请稍后重试。' });
   const url = new URL(request.url, `http://${settings.host}:${settings.port}`);
   try {
     authorizeLocalRequest(request,readApiSettings());
@@ -2156,6 +2266,7 @@ if (hasSingleInstanceLock) app.whenReady().then(async () => {
     version: app.getVersion(), packaged: app.isPackaged, platform: process.platform,
     arch: process.arch, osRelease: require('os').release(), userData: app.getPath('userData'), resources: process.resourcesPath
   });
+  initializeAppUpdates();
   createTray();
   createWindow();
   bootstrapWorkspaceResources();
@@ -2164,6 +2275,15 @@ if (hasSingleInstanceLock) app.whenReady().then(async () => {
 app.on('window-all-closed', () => {});
 app.on('activate', showMainWindow);
 function handlePlatformBeforeQuit(event) {
+  if (updateInstallAttempt && appUpdateService?.getState().status === 'error') {
+    event.preventDefault();
+    updateInstallAttempt = false;
+    platformIsQuitting = false;
+    platformQuitReady = false;
+    updateInstallGuard?.release();
+    showMainWindow();
+    return;
+  }
   if (platformQuitReady) return;
   event.preventDefault();
   if (platformQuitTask) return;
@@ -2182,6 +2302,7 @@ function handlePlatformBeforeQuit(event) {
 }
 app.on('before-quit', handlePlatformBeforeQuit);
 app.on('will-quit', () => {
+  appUpdateService?.dispose();
   if (tray && !tray.isDestroyed()) tray.destroy();
   tray = null;
 });
@@ -3016,6 +3137,7 @@ async function resolveEnvironmentLaunchGeo(row, config) {
   }
 }
 function openEnvironment(id) {
+  if (updateLaunchBlocked || platformIsQuitting) return Promise.reject(new Error('正在准备安装更新或退出软件，暂时无法启动环境。'));
   const key = String(id);
   if (environmentLaunchTasks.has(key)) return environmentLaunchTasks.get(key);
   publishEnvironmentStatus(key, 'launching', { progress: 6, launchMessage: '等待启动' });

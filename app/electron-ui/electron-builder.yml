@@ -3,6 +3,12 @@ directories:
   buildResources: build
 appId: com.envora.manager
 productName: Envora
+publish:
+  - provider: github
+    owner: LinCode-Y
+    repo: EnvoraBrowser
+    releaseType: release
+    private: false
 asar: true
 asarUnpack:
   - node_modules/geo-tz/data/timezones.geojson.geo.dat
@@ -15,6 +21,8 @@ electronFuses:
 files:
   - "!node_modules/geo-tz/data/timezones-*.geojson.*"
   - main.js
+  - app-update.js
+  - update-install-guard.js
   - client-instance.js
   - legacy-storage-identity.js
   - bundled-kernel.js
@@ -74,6 +82,7 @@ win:
     - nsis
   artifactName: Envora-Setup-${version}.${ext}
 nsis:
+  deleteAppDataOnUninstall: false
   oneClick: false
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true

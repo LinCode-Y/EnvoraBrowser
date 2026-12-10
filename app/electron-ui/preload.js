@@ -1,6 +1,17 @@
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
 contextBridge.exposeInMainWorld('kernel', {
   getAppVersion: () => ipcRenderer.invoke('app:version'),
+  getUpdateState: () => ipcRenderer.invoke('app-update:state'),
+  checkForUpdates: () => ipcRenderer.invoke('app-update:check'),
+  downloadUpdate: () => ipcRenderer.invoke('app-update:download'),
+  cancelUpdate: () => ipcRenderer.invoke('app-update:cancel'),
+  installUpdate: () => ipcRenderer.invoke('app-update:install'),
+  setUpdatePreferences: input => ipcRenderer.invoke('app-update:preferences', { autoCheck: input?.autoCheck }),
+  onUpdateState: callback => {
+    const listener = (_event, state) => callback(state);
+    ipcRenderer.on('app-update:state-changed', listener);
+    return () => ipcRenderer.removeListener('app-update:state-changed', listener);
+  },
   list: input => ipcRenderer.invoke('environments:list', JSON.parse(JSON.stringify(input || {}))),
   setEnvironmentFavorite: input => ipcRenderer.invoke('environment:favorite', JSON.parse(JSON.stringify(input || {}))),
   listRuntime: () => ipcRenderer.invoke('environments:runtime'),
