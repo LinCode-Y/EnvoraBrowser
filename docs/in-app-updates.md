@@ -20,6 +20,7 @@
 ## 发布流程
 
 1. 更新 `app/electron-ui/package.json` 与 lockfile 的版本号。
+   同时更新 `app/electron-ui/build/release-notes.txt`，只写给软件用户看的纯文本段落和列表。构建配置将它写入 `latest.yml.releaseNotes`，避免客户端回退到 GitHub Atom 的 HTML 说明；GitHub Release 网页仍可使用完整 Markdown 发布说明。
 2. 在公开源码目录安装依赖，运行 `npm run test:update` 和 `npm run package:bundled`。打包命令不会自动发布到 GitHub。
 3. 运行 `node scripts/verify-update-package.cjs release`（自定义输出目录时传入实际路径）。校验安装包、内核、包内代码和更新清单后生成 `SHA256SUMS.txt`。
 4. 创建匹配版本号的 GitHub Release 草稿，如 `v1.1.94`。上传同一次构建生成的以下文件：

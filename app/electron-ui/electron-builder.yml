@@ -3,6 +3,8 @@ directories:
   buildResources: build
 appId: com.envora.manager
 productName: Envora
+releaseInfo:
+  releaseNotesFile: release-notes.txt
 publish:
   - provider: github
     owner: LinCode-Y
