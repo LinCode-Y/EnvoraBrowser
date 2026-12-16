@@ -1,6 +1,6 @@
 {
   "name": "envora-manager",
-  "version": "1.1.95",
+  "version": "1.1.96",
   "private": true,
   "productName": "Envora",
   "description": "Envora browser workspace",
@@ -10,7 +10,8 @@
     "start": "npm run build && electron .",
     "build": "vite build",
     "package:bundled": "npm run build && electron-builder --win nsis --config electron-builder.yml --publish never",
-    "test:update": "node --test tests/app-update.test.cjs tests/app-update-http.test.cjs tests/update-install-guard.test.cjs"
+    "test:update": "node --test tests/app-update.test.cjs tests/app-update-http.test.cjs tests/update-install-guard.test.cjs",
+    "test:cookies": "node --test tests/cookie-persistence.test.cjs"
   },
   "devDependencies": {
     "electron": "^37.2.6",

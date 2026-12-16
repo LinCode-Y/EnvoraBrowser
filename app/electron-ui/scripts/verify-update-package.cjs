@@ -36,7 +36,7 @@ assert.equal(feed.private, false);
 const archive = path.join(resources, 'app.asar');
 const extract = name => asar.extractFile(archive, path.normalize(name));
 assert.equal(JSON.parse(extract('package.json')).version, version);
-for (const name of ['main.js', 'preload.js', 'app-update.js', 'update-install-guard.js', 'storage-root.js', 'software-storage.js', 'local-workspace.js', 'environment-storage.js', 'client-instance.js']) {
+for (const name of ['main.js', 'cookie-parser.js', 'preload.js', 'app-update.js', 'update-install-guard.js', 'storage-root.js', 'software-storage.js', 'local-workspace.js', 'environment-storage.js', 'client-instance.js']) {
   assert.deepEqual(extract(name), fs.readFileSync(path.join(source, name)), `Packaged source mismatch: ${name}`);
 }
 assert.equal(JSON.parse(extract('node_modules/electron-updater/package.json')).version, '6.8.11');

@@ -24,7 +24,9 @@ const { endpoint: ipLocationEndpoint, keyStore, lookupProxy } = require('./ip2lo
 const { startEnvironmentDashboard, stopEnvironmentDashboard } = require('./environment-dashboard');
 const { startEnvironmentCredentials, stopEnvironmentCredentials } = require('./environment-credentials');
 const { bundledKernel } = require('./bundled-kernel');
-const { cookieIdentity, parseEnvironmentCookies } = require('./cookie-parser');
+const {
+  cookieIdentity, parseEnvironmentCookies, normalizeExportedCookie, shouldImportCookies, cookieInputs
+} = require('./cookie-parser');
 const { createLauncherProfile } = require('./launcher-output');
 const {
   centeredBrowserWindowBounds,
@@ -166,21 +168,22 @@ function markEnvironmentStopped(id) {
   writeEnvironments(rows);
   publishEnvironmentStatus(row.id, 'stopped');
   void autoCleanEnvironmentCache(id, exitedPid);
-  void (async () => {
+  // A quick restart must wait for this profile's final disk read, as it does
+  // for a close initiated from the environment list.
+  const task = (async () => {
     try {
       const cached = await readEnvironmentCachedCookies(id);
-      if (Array.isArray(cached?.cookies)) {
-        // The on-disk browser store is authoritative after the process exits.
-        // Merging it with the previous cloud snapshot resurrects cookies that a
-        // site deliberately deleted during the session.
+      if (cached.cached && Array.isArray(cached.cookies)) {
         const portableCookies = cached.cookies.map(normalizeExportedCookie).filter(Boolean);
         await saveLocalCookies(id, JSON.stringify(portableCookies), portableCookies.length);
       }
     } catch (error) {
-      appLog('warn', 'environment.cached-cookies-cloud-save-after-process-exit-failed', { environmentId: String(id), error });
+      appLog('warn', 'environment.cached-cookies-save-after-process-exit-failed', { environmentId: String(id), error });
     }
-  })()
-    .finally(() => deduplicateEnvironmentComponents(row));
+    await deduplicateEnvironmentComponents(row);
+    return row;
+  })().finally(() => closingEnvironmentTasks.delete(String(id)));
+  closingEnvironmentTasks.set(String(id), task);
 }
 
 // Electron can outlive the terminal process that launched it. In that case the
@@ -925,7 +928,10 @@ async function saveLastOpenedAt(id, timestamp) {
 }
 async function saveLocalCookies(id, serializedCookies, cookieCount) {
   const row = ensureEnvironmentConfigAvailable(id);
+  // An edit made while this window was open is for the next launch.
+  if (row.cookieImportPending) return;
   row.environmentCookies = serializedCookies;
+  row.cookieImportPending = false;
   row.cookieCount = cookieCount;
   row.cookiesExportedAt = new Date().toISOString();
   return saveLocalEnvironment(id);
@@ -1675,7 +1681,7 @@ function chromiumCookieTime(value) {
   try {
     const microseconds = BigInt(String(value || '0'));
     if (microseconds <= 0n) return 0;
-    return Number(microseconds / 1000000n - 11644473600n);
+    return Number(microseconds - 11644473600000000n) / 1000000;
   } catch {
     return 0;
   }
@@ -1692,7 +1698,7 @@ async function readEnvironmentCachedCookies(id) {
     path.join(userDataDir, 'Default', 'Cookies')
   ];
   const cookiesPath = cookieCandidates.find(candidate => fs.existsSync(candidate));
-  if (!cookiesPath) return { cached: true, cookies: [] };
+  if (!cookiesPath) return { cached: false, cookies: [] };
   const masterKey = await decryptChromiumMasterKey(userDataDir);
   const { DatabaseSync } = require('node:sqlite');
   const database = new DatabaseSync(cookiesPath, { readOnly: true });
@@ -1720,51 +1726,30 @@ async function readEnvironmentCachedCookies(id) {
     database.close();
   }
 }
-function normalizeExportedCookie(item) {
-  if (!item?.name || !item?.domain) return null;
-  const cookie = {
-    domain: String(item.domain),
-    path: String(item.path || '/'),
-    name: String(item.name),
-    value: String(item.value ?? ''),
-    secure: Boolean(item.secure),
-    httpOnly: Boolean(item.httpOnly)
-  };
-  const expires = Number(item.expires);
-  if (Number.isFinite(expires) && expires > 0) cookie.expirationDate = expires;
-  const sameSite = String(item.sameSite || '').toLowerCase();
-  if (sameSite === 'strict') cookie.sameSite = 'strict';
-  else if (sameSite === 'lax') cookie.sameSite = 'lax';
-  else if (sameSite === 'none') cookie.sameSite = 'no_restriction';
-  return cookie;
-}
 async function exportEnvironmentCookies(port, row) {
   if (!Number(port)) throw new Error('浏览器调试端口不可用。');
   const target = await getSyncPageTarget(port);
   if (!target?.webSocketDebuggerUrl) throw new Error('没有找到可导出 Cookie 的网页。');
   const result = await sendCdpCommand(target.webSocketDebuggerUrl, 'Network.getAllCookies');
   if (!Array.isArray(result?.cookies)) throw new Error('浏览器没有返回 Cookie 数据。');
-  // Network.getAllCookies returns the complete cookie store for this browser
-  // context. Treat it as authoritative so server-side deletion and rotation
-  // survive the next launch instead of being overwritten by stale cloud data.
+  // Commit only after shutdown succeeds. A late result from a timed-out
+  // export must not overwrite a newer session or a pending manual import.
   const cookies = result.cookies.map(normalizeExportedCookie).filter(Boolean);
   const serializedCookies = JSON.stringify(cookies);
-  row.environmentCookies = serializedCookies;
-  row.cookieCount = cookies.length;
-  row.cookiesExportedAt = new Date().toISOString();
-  persistEnvironmentRow(row);
   appLog('info', 'environment.cookies-exported', {
     environmentId: String(row.id || ''), cookieCount: cookies.length
   });
   return { serializedCookies, cookieCount: cookies.length };
 }
-async function importEnvironmentCookies(port, row) {
-  const accounts = Array.isArray(row.accounts) && row.accounts.length ? row.accounts : [row];
-  const environmentCookies = parseEnvironmentCookies(row.environmentCookies, '');
-  const legacyCookies = accounts.flatMap(account => parseEnvironmentCookies(account.accountCookies, account.accountUrl));
-  const cookies = environmentCookies.length ? environmentCookies : legacyCookies;
+async function importEnvironmentCookies(port, row, hasNativeStore) {
+  if (!shouldImportCookies(row, hasNativeStore)) {
+    appLog('info', 'environment.cookies-import-skipped', { environmentId: String(row.id), reason: 'native-profile' });
+    return { imported: false };
+  }
+  const cookies = cookieInputs(row).flatMap(([text, url]) => parseEnvironmentCookies(text, url));
   if (!cookies.length) {
-    appLog('info', 'environment.cookies-import-skipped', { environmentId: String(row.id || ''), reason: 'no-cloud-cookies' });
+    row.cookieImportPending = false;
+    appLog('info', 'environment.cookies-import-skipped', { environmentId: String(row.id || ''), reason: 'no-cookies' });
     return { imported: false, cookieCount: 0 };
   }
   for (let attempt = 0; attempt < 80; attempt += 1) {
@@ -1790,11 +1775,17 @@ async function importEnvironmentCookies(port, row) {
           missing = cookies.filter(cookie => !actualKeys.has(cookieIdentity(cookie)));
         }
         const acceptedCount = cookies.length - missing.length;
+        row.cookieImportPending = false;
         row.cookieCount = acceptedCount;
         row.cookiesImportedAt = new Date().toISOString();
         const rows = readEnvironments();
         const savedRow = rows.find(item => item.id === row.id);
-        if (savedRow) { savedRow.cookieCount = row.cookieCount; savedRow.cookiesImportedAt = row.cookiesImportedAt; writeEnvironments(rows); }
+        if (savedRow) {
+          savedRow.cookieImportPending = false;
+          savedRow.cookieCount = row.cookieCount;
+          savedRow.cookiesImportedAt = row.cookiesImportedAt;
+          writeEnvironments(rows);
+        }
         appLog(missing.length ? 'warn' : 'info', missing.length ? 'environment.cookies-import-partial' : 'environment.cookies-imported', {
           environmentId: String(row.id || ''), requestedCount: cookies.length, acceptedCount,
           rejected: missing.map(cookie => ({ domain: cookie.domain || '', name: cookie.name || '', path: cookie.path || '/' }))
@@ -2004,7 +1995,7 @@ async function closeAllEnvironmentBrowsers() {
   for (const row of rows.filter(item => item.status === 'running' || item.automationPort)) {
     await closeEnvironment(row.id).catch(() => {});
   }
-  await Promise.allSettled([...environmentAutoCacheTasks.values()]);
+  await Promise.allSettled([...closingEnvironmentTasks.values(), ...environmentAutoCacheTasks.values()]);
 }
 
 function apiJson(response, status, payload) {
@@ -2837,6 +2828,7 @@ function updateEnvironmentConfig(input) {
   if (has('accountPlatform')) row.accountPlatform = input.accountPlatform || '';
   if (has('platformName')) row.platformName = input.platformName || '';
   if (has('accountName')) row.accountName = input.accountName || '';
+  const previousCookies = cookieInputs(row);
   if (has('accountUrl')) row.accountUrl = input.accountUrl || '';
   if (has('accountUsername')) row.accountUsername = input.accountUsername || '';
   if (has('accountPassword')) row.accountPassword = input.accountPassword || '';
@@ -2844,6 +2836,13 @@ function updateEnvironmentConfig(input) {
   if (has('accountCookies')) row.accountCookies = input.accountCookies || '';
   if (has('environmentCookies')) row.environmentCookies = input.environmentCookies || '';
   if (has('accounts')) row.accounts = Array.isArray(input.accounts) ? input.accounts : [];
+  const nextCookies = cookieInputs(row);
+  if (has('environmentCookies') && !String(row.environmentCookies).trim()) {
+    // Clearing the form must not reactivate old account-level credentials.
+    row.cookieImportPending = false;
+  } else if (JSON.stringify(previousCookies) !== JSON.stringify(nextCookies)) {
+    row.cookieImportPending = nextCookies.length > 0;
+  }
   if (has('vendor') || has('webglMode')) row.vendor = input.vendor || row.vendor;
   if (has('model') || has('webglMode')) row.model = input.model || row.model;
   if (has('vendor') || has('model') || has('webglMode')) applyGraphicsConfig(config, row, row.vendor, row.model);
@@ -2990,6 +2989,7 @@ async function createEnvironment(input) {
     localeMode: config.localeMode, timezoneMode: config.timezoneMode,
     automationPort: 0, output
   };
+  row.cookieImportPending = cookieInputs(row).length > 0;
   // Numbering is allocated from the active rows in the encrypted workspace.
   rows.unshift(row); writeEnvironments(rows); return row;
 }
@@ -3210,6 +3210,10 @@ async function openEnvironmentOnce(id) {
     if (!fs.existsSync(isolatedProfileDir) && fs.existsSync(legacyProfileDir)) {
       fs.renameSync(legacyProfileDir, isolatedProfileDir);
     }
+    // Chromium can create an empty database as soon as it starts. Check the
+    // environment's own directory before launch, including migrated profiles.
+    const hasNativeStore = fs.existsSync(path.join(isolatedProfileDir, 'Network', 'Cookies'))
+      || fs.existsSync(path.join(isolatedProfileDir, 'Cookies'));
     const environmentName = String(row.name || '').trim() || '未命名环境';
     const enabledExtensions = readExtensions().filter(item => item.enabled !== false && item.path && fs.existsSync(path.join(item.path, 'manifest.json')));
     // Keep each environment independent and visible. Chromium otherwise restores
@@ -3380,7 +3384,7 @@ async function openEnvironmentOnce(id) {
       appLog('error', 'environment.launch.window-timeout', { ...launchContext, elapsedMs: Date.now() - launchStartedAt });
       throw new Error('浏览器窗口未显示，请查看日志文件。');
     }
-    await importEnvironmentCookies(row.automationPort, row).catch(error => {
+    await importEnvironmentCookies(row.automationPort, row, hasNativeStore).catch(error => {
       appLog('warn', 'environment.cookies-import-failed', { environmentId: String(row.id), error });
     });
     publishEnvironmentStatus(row.id, 'launching', { progress: 92, launchMessage: '正在恢复环境数据' });
@@ -3394,9 +3398,6 @@ async function openEnvironmentOnce(id) {
     // current screen's centered default bounds.
     await resetEnvironmentWindowBounds(row.automationPort, initialWindowBounds, true, browserDeviceScaleFactor).catch(() => {});
     publishEnvironmentStatus(row.id, 'launching', { progress: 99, launchMessage: '正在完成启动' });
-    // Do not restore the cloud snapshot again after navigation. Login sites
-    // rotate and delete cookies in their first response; a second import here
-    // used to overwrite that fresh state and could make the next step blank.
     browserLaunchReady = true;
     row.status = 'running'; row.lastOpenedAt = new Date().toISOString(); rememberEnvironmentLastOpenedAt(row.id, row.lastOpenedAt); persistEnvironmentRow(row); publishEnvironmentStatus(row.id, 'running', { lastOpenedAt: row.lastOpenedAt, progress: 100, launchMessage: '启动完成' });
     watchEnvironmentWindow(row);

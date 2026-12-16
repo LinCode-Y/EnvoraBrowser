@@ -19,4 +19,5 @@ jobs:
           cache-dependency-path: app/electron-ui/package-lock.json
       - run: npm ci
       - run: npm run test:update
+      - run: npm run test:cookies
       - run: npm run build

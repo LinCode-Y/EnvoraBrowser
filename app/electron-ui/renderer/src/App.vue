@@ -1519,6 +1519,7 @@ async function openEnvironmentFullEditor(row) {
       window.kernel.getEnvironment(row.id),
       loadKernels(),
     ]);
+    row = details.row || row;
     const config = details.config || {};
     summarySavedConfig.value = config;
     const proxy = config.proxy || {};
@@ -1598,18 +1599,19 @@ async function openEnvironmentFullEditor(row) {
     webglMode.value = graphics.mode;
     activeTab.value = "basic";
     environmentCookieLoading.value = false;
-    if (row.status !== "running" && !row.automationPort) {
+    if (!row.cookieImportPending && row.status !== "running" && !row.automationPort) {
       environmentCookieLoading.value = true;
       try {
         const result = await window.kernel.getEnvironmentCachedCookies(row.id);
         const cachedCookies = Array.isArray(result?.cookies)
           ? result.cookies
           : [];
-        if (cachedCookies.length) {
-          form.environmentCookies = mergeCookieTexts(
-            form.environmentCookies,
-            JSON.stringify(cachedCookies),
-          );
+        if (result?.cached) {
+          // The profile can be empty after logout. Merging an older snapshot
+          // here would reintroduce deleted records on the next manual edit.
+          form.environmentCookies = cachedCookies.length
+            ? JSON.stringify(cachedCookies, null, 2)
+            : "";
         }
       } catch {
         ElMessage.warning("暂时无法读取本地 Cookie，已保留现有数据");
