@@ -228,7 +228,7 @@ test('missing release metadata reports an error, not already up to date', async 
   assert.equal((await service.check()).status, 'available', 'synchronous failure must not leave a cached pending promise');
 });
 
-test('network failure retries automatically with backoff instead of reporting latest', async () => {
+test('network failure shows an error and recovers on the next hourly check', async () => {
   const f = fixture();
   f.updater.checkImplementation = async () => { throw new Error('net::ERR_INTERNET_DISCONNECTED'); };
   f.service.start();
@@ -237,26 +237,61 @@ test('network failure retries automatically with backoff instead of reporting la
   await f.advance(1);
   assert.equal(f.updater.checks, 1);
   assert.equal(f.service.getState().status, 'error');
-  await f.advance(14 * 60 * 1000);
+  f.updater.checkImplementation = null;
+  await f.advance(60 * 60 * 1000 - 1);
   assert.equal(f.updater.checks, 1);
-  await f.advance(60 * 1000);
+  await f.advance(1);
   assert.equal(f.updater.checks, 2);
+  assert.equal(f.service.getState().status, 'available');
 });
 
-test('automatic checks respect six-hour cache and switch; manual checks still work', async () => {
+test('one startup check and one per hour, independent of later manual checks', async () => {
   const f = fixture();
   f.service.start();
+  f.service.start();
+  assert.equal(f.timers.size, 1);
   await f.advance(5000);
   assert.equal(f.updater.checks, 1);
-  await f.advance(5 * 60 * 60 * 1000);
-  assert.equal(f.updater.checks, 1);
-  await f.advance(60 * 60 * 1000);
-  assert.equal(f.updater.checks, 2);
-  f.service.setPreferences({ autoCheck: false });
-  await f.advance(12 * 60 * 60 * 1000);
-  assert.equal(f.updater.checks, 2);
+  await f.advance(30 * 60 * 1000);
   await f.service.check();
+  await f.advance(30 * 60 * 1000 - 1);
+  assert.equal(f.updater.checks, 2);
+  await f.advance(1);
   assert.equal(f.updater.checks, 3);
+  await f.advance(60 * 60 * 1000);
+  assert.equal(f.updater.checks, 4);
+  assert.equal(f.updater.downloads, 0);
+  f.service.dispose();
+  assert.equal(f.timers.size, 0);
+});
+
+test('each launch checks again despite a recent result and a legacy deadline', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'envora-restart-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const preferencesPath = path.join(dir, 'updates.json');
+  fs.writeFileSync(preferencesPath, JSON.stringify({
+    autoCheck: false, checkedVersion: '1.1.94', nextAutomaticAt: Date.parse('2026-12-09T07:00:00Z'),
+    lastResult: { status: 'not-available', info: {} },
+  }));
+  for (let launch = 0; launch < 2; launch++) {
+    const f = fixture({ preferencesPath });
+    f.service.start();
+    await f.advance(5000);
+    assert.equal(f.updater.checks, 1);
+    assert.equal(f.timers.size, 1);
+    f.service.dispose();
+  }
+});
+
+test('a manual check during startup does not cause a second request at five seconds', async () => {
+  const f = fixture();
+  f.service.start();
+  await f.advance(2000);
+  await f.service.check();
+  await f.advance(3000);
+  assert.equal(f.updater.checks, 1);
+  await f.advance(60 * 60 * 1000 - 3000);
+  assert.equal(f.updater.checks, 2);
 });
 
 test('persists only update preferences and revalidates restored download metadata', async t => {
@@ -267,12 +302,11 @@ test('persists only update preferences and revalidates restored download metadat
   fs.writeFileSync(userData, 'existing environments and accounts');
   const f = fixture({ preferencesPath });
   await f.service.check();
-  f.service.setPreferences({ autoCheck: false, installationDirectory: 'malicious', environmentPath: 'ignored' });
   assert.equal(fs.readFileSync(userData, 'utf8'), 'existing environments and accounts');
-  assert.equal(JSON.parse(fs.readFileSync(preferencesPath)).installationDirectory, undefined);
+  assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(preferencesPath))).sort(),
+    ['checkedVersion', 'lastCheckedAt', 'lastResult']);
   const resumed = fixture({ preferencesPath });
   assert.equal(resumed.service.getState().status, 'available');
-  assert.equal(resumed.service.getState().autoCheck, false);
   assert.throws(() => resumed.service.install(), /先完成新版下载/);
   assert.equal((await resumed.service.download()).status, 'downloaded');
   assert.equal(resumed.updater.checks, 1);

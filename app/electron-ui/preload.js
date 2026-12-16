@@ -6,7 +6,6 @@ contextBridge.exposeInMainWorld('kernel', {
   downloadUpdate: () => ipcRenderer.invoke('app-update:download'),
   cancelUpdate: () => ipcRenderer.invoke('app-update:cancel'),
   installUpdate: () => ipcRenderer.invoke('app-update:install'),
-  setUpdatePreferences: input => ipcRenderer.invoke('app-update:preferences', { autoCheck: input?.autoCheck }),
   onUpdateState: callback => {
     const listener = (_event, state) => callback(state);
     ipcRenderer.on('app-update:state-changed', listener);

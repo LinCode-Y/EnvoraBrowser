@@ -15,6 +15,7 @@ import { confirmAction, promptAction } from "./confirm-action";
 import NavGrid from "./components/EnvoraEnvironmentIcon.vue";
 import EnvoraWindowSyncIcon from "./components/EnvoraWindowSyncIcon.vue";
 import EnvoraTitlebar from "./components/EnvoraTitlebar.vue";
+import EnvoraUpdateButton from "./components/EnvoraUpdateButton.vue";
 import EnvoraUpdatePanel from "./components/EnvoraUpdatePanel.vue";
 import { useAppUpdates } from "./use-app-updates";
 import EnvoraSidebar from "./components/EnvoraSidebar.vue";
@@ -242,7 +243,10 @@ const kernelPageSize = ref(20);
 const teamCurrentPage = ref(1);
 const teamPageSize = ref(20);
 const currentSoftwareVersion = ref("");
-const updates = useAppUpdates({ onError: error => ElMessage.error(cleanIpcError(error)) });
+const updates = useAppUpdates({
+  onError: error => ElMessage.error(cleanIpcError(error)),
+  onCurrent: () => ElMessage.success("当前已是最新版本"),
+});
 const groupDialogVisible = ref(false);
 const groupRemarkDialogVisible = ref(false);
 const groupRemarkSaving = ref(false);
@@ -4341,7 +4345,7 @@ onUnmounted(() =>
     @show-update="updates.dialogVisible = true"
   />
   <EnvoraDialog v-model="updates.dialogVisible" title="软件更新" width="560px" align-center :close-on-click-modal="false" :close-on-press-escape="updates.state.status !== 'installing'" :show-close="updates.state.status !== 'installing'">
-    <EnvoraUpdatePanel :state="updates.state" :current-version="currentSoftwareVersion" :busy="updates.busy" :preferences-busy="updates.preferencesBusy" dialog @action="updates.run" @auto-check="updates.setAutoCheck" @dismiss="updates.dialogVisible = false" />
+    <EnvoraUpdatePanel :state="updates.state" :current-version="currentSoftwareVersion" :busy="updates.busy" @action="updates.run" @dismiss="updates.dialogVisible = false" />
   </EnvoraDialog>
   <div
     class="shell envora-shell"
@@ -4362,7 +4366,9 @@ onUnmounted(() =>
       @search="commandOpen = true"
     />
     <main>
-      <EnvoraPageHeader :title="pageMeta.title" @search="commandOpen = true" />
+      <EnvoraPageHeader :title="pageMeta.title" @search="commandOpen = true">
+        <EnvoraUpdateButton :state="updates.state" :busy="updates.busy" @check="updates.checkFromHeader" />
+      </EnvoraPageHeader>
       <section v-if="isEnvironmentPage" class="content" :class="{ 'has-floating-selection': selectedEnvs.length }">
         <EnvoraToolbar :selected-count="selectedEnvs.length" :selecting="selectingAllEnvironments" :batch-busy="batchEnvironmentBusy" @select-all="selectAllFilteredEnvironments" @clear-selection="clearTableSelection" class="environment-filter-container">
           <div class="environment-filter-bar">
@@ -5387,7 +5393,6 @@ onUnmounted(() =>
       </section>
       <section v-else-if="page === 'settings'" v-loading="softwareSettingsLoading" class="content software-settings-page">
         <div class="software-settings-grid">
-          <EnvoraUpdatePanel :state="updates.state" :current-version="currentSoftwareVersion" :busy="updates.busy" :preferences-busy="updates.preferencesBusy" @action="updates.run" @auto-check="updates.setAutoCheck" />
           <article class="software-settings-card storage-location-card">
             <div class="software-settings-card-head">
               <span><FolderOpened /></span>

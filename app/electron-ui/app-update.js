@@ -4,8 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
-const CHECK_INTERVAL = 6 * 60 * 60 * 1000;
-const RETRY_INTERVAL = 15 * 60 * 1000;
+const STARTUP_DELAY = 5000;
+const CHECK_INTERVAL = 60 * 60 * 1000;
 const MAX_NOTES_LENGTH = 32 * 1024;
 
 function releaseSummary(info = {}) {
@@ -66,15 +66,15 @@ function createAppUpdateService({
     progress: null,
     error: supported ? '' : '请使用安装版检查更新。',
     errorAction: '',
-    autoCheck: preferences.autoCheck !== false,
     lastCheckedAt: sameVersion && Number.isFinite(savedCheckTime) && savedCheckTime <= now()
       ? new Date(savedCheckTime).toISOString() : '',
     supported: Boolean(supported),
     requiresRestart: false,
   };
   let lastResult = cached;
-  let nextAutomaticAt = sameVersion && Number.isFinite(preferences.nextAutomaticAt)
-    ? Math.min(preferences.nextAutomaticAt, now() + CHECK_INTERVAL) : 0;
+  // Results can be displayed on restart, but a previous process's deadline
+  // must never suppress this launch's first check.
+  let nextAutomaticAt = 0;
   let started = false;
   let disposed = false;
   let timer = null;
@@ -87,7 +87,6 @@ function createAppUpdateService({
   let verifiedDownload = false;
   let operation = '';
   let operationError = null;
-  let failures = 0;
 
   function getState() {
     return { ...state, progress: state.progress ? { ...state.progress } : null };
@@ -99,21 +98,19 @@ function createAppUpdateService({
     return getState();
   }
 
-  function persist(strict = false) {
+  function persist() {
     if (!preferencesPath) return;
     const temporary = `${preferencesPath}.${crypto.randomUUID()}.tmp`;
     try {
       fs.mkdirSync(path.dirname(preferencesPath), { recursive: true });
       fs.writeFileSync(temporary, JSON.stringify({
-        autoCheck: state.autoCheck,
         checkedVersion: currentVersion,
         lastCheckedAt: state.lastCheckedAt,
-        nextAutomaticAt,
         lastResult,
       }, null, 2), { flag: 'wx' });
       fs.renameSync(temporary, preferencesPath);
     } catch {
-      if (strict) throw new Error('无法保存自动更新设置，请检查数据目录是否可写。');
+      // A read-only cache must not interrupt checking or downloading.
     } finally {
       try { fs.unlinkSync(temporary); } catch {}
     }
@@ -122,7 +119,7 @@ function createAppUpdateService({
   function arm(delay) {
     if (timer !== null) clearTimer(timer);
     timer = null;
-    if (!started || disposed || !supported || !state.autoCheck || ['downloaded', 'installing'].includes(state.status)) return;
+    if (!started || disposed || !supported || state.requiresRestart || ['downloaded', 'installing'].includes(state.status)) return;
     timer = setTimer(() => {
       timer = null;
       check({ manual: false }).catch(() => {});
@@ -178,10 +175,13 @@ function createAppUpdateService({
     if (disposed || !supported || state.requiresRestart) return getState();
     if (downloadPromise || ['downloaded', 'installing'].includes(state.status)) return getState();
     if (checkPromise) return checkPromise;
-    if (!manual && (!state.autoCheck || now() < nextAutomaticAt)) {
+    if (!manual && now() < nextAutomaticAt) {
       schedule();
       return getState();
     }
+    // A manual check during startup counts as that launch's check. Later
+    // manual checks do not postpone the regular hourly checks.
+    if (now() >= nextAutomaticAt) nextAutomaticAt = now() + CHECK_INTERVAL;
     operation = 'check';
     operationError = null;
     downloadReady = false;
@@ -203,14 +203,10 @@ function createAppUpdateService({
         }
         downloadToken = result.cancellationToken || null;
         downloadReady = available;
-        failures = 0;
-        nextAutomaticAt = now() + CHECK_INTERVAL;
         lastResult = { status: available ? 'available' : 'not-available', info };
         publish({ status: lastResult.status, ...info, error: '', errorAction: '', lastCheckedAt: new Date(now()).toISOString() });
       } catch (error) {
         if (disposed) return getState();
-        failures += 1;
-        nextAutomaticAt = now() + Math.min(CHECK_INTERVAL, RETRY_INTERVAL * 2 ** Math.min(failures - 1, 5));
         lastResult = null;
         state.lastCheckedAt = new Date(now()).toISOString();
         fail(error, 'check');
@@ -293,20 +289,10 @@ function createAppUpdateService({
     return getState();
   }
 
-  function setPreferences(input) {
-    if (!input || typeof input.autoCheck !== 'boolean') throw new Error('自动更新设置无效。');
-    const previous = state.autoCheck;
-    state.autoCheck = input.autoCheck;
-    try { persist(true); } catch (error) { state.autoCheck = previous; throw error; }
-    publish({ autoCheck: input.autoCheck });
-    arm(5000);
-    return getState();
-  }
-
   function start() {
     if (started || disposed) return;
     started = true;
-    arm(5000);
+    arm(STARTUP_DELAY);
   }
 
   function dispose() {
@@ -325,7 +311,7 @@ function createAppUpdateService({
     });
   }
 
-  return { getState, check, download, cancel, install, setPreferences, start, dispose };
+  return { getState, check, download, cancel, install, start, dispose };
 }
 
 module.exports = { createAppUpdateService };

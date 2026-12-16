@@ -6,10 +6,8 @@ const props = defineProps({
   state: { type: Object, required: true },
   currentVersion: { type: String, default: '' },
   busy: { type: String, default: '' },
-  preferencesBusy: Boolean,
-  dialog: Boolean,
 });
-const emit = defineEmits(['action', 'auto-check', 'dismiss']);
+const emit = defineEmits(['action', 'dismiss']);
 const status = computed(() => props.state.status);
 const isReady = computed(() => status.value === 'downloaded');
 const installFailed = computed(() => status.value === 'error' && props.state.errorAction === 'install');
@@ -41,10 +39,10 @@ function date(value) {
 </script>
 
 <template>
-  <article class="software-settings-card software-update-card" :class="{ 'update-in-dialog': dialog }">
+  <article class="software-update-panel">
     <div class="software-settings-card-head">
       <span><Download /></span>
-      <div><b>{{ dialog ? 'Envora' : '软件更新' }}</b><small>当前版本 {{ state.currentVersion || currentVersion ? `v${state.currentVersion || currentVersion}` : '—' }}</small></div>
+      <div><b>Envora</b><small>当前版本 {{ state.currentVersion || currentVersion ? `v${state.currentVersion || currentVersion}` : '—' }}</small></div>
     </div>
     <div class="update-summary" :class="{ 'update-summary-error': status === 'error', 'update-summary-ready': isReady }" role="status" aria-live="polite">
       <component :is="statusIcon" aria-hidden="true" />
@@ -58,27 +56,20 @@ function date(value) {
     <p v-if="status === 'downloading'" class="update-hint">下载期间可以继续使用，安装将在你确认后进行。</p>
     <p v-else-if="isReady" class="update-hint">请先关闭正在运行的浏览器环境。升级会保留环境、登录数据和设置。</p>
     <p v-else-if="status === 'installing'" class="update-hint">软件即将退出，安装完成后重新打开。</p>
-    <details v-if="state.releaseNotes && (state.version || status === 'available')" class="update-release-notes" :open="dialog">
+    <details v-if="state.releaseNotes && (canDownload || isReady || status === 'downloading')" class="update-release-notes" open>
       <summary>更新说明</summary>
       <div>{{ state.releaseNotes }}</div>
     </details>
     <div class="update-actions">
       <el-button v-if="status === 'downloading'" :loading="busy === 'cancel'" :disabled="busy === 'cancel'" @click="emit('action', 'cancel')">取消下载</el-button>
       <el-button v-else type="primary" :icon="primary.icon" :loading="Boolean(busy) || status === 'checking' || status === 'installing'" :disabled="!state.supported || status === 'installing' || installFailed || Boolean(busy)" @click="emit('action', primary.action)">{{ installFailed ? '请重新打开软件后再试' : status === 'installing' ? '正在准备安装' : primary.label }}</el-button>
-      <el-button v-if="dialog && status !== 'installing'" @click="emit('dismiss')">{{ isReady ? '稍后安装' : status === 'downloading' ? '后台下载' : '稍后' }}</el-button>
-      <span v-if="state.lastCheckedAt && !dialog" class="update-last-checked">上次检查 {{ date(state.lastCheckedAt) }}</span>
-    </div>
-    <div class="software-setting-row update-auto-check">
-      <div><b>自动检查更新</b><small>启动后及运行期间定期检查</small></div>
-      <el-switch :model-value="state.autoCheck" :loading="preferencesBusy" :disabled="!state.supported || preferencesBusy || status === 'installing'" aria-label="自动检查更新" @change="emit('auto-check', $event)" />
+      <el-button v-if="status !== 'installing'" @click="emit('dismiss')">{{ isReady ? '稍后安装' : status === 'downloading' ? '后台下载' : '稍后' }}</el-button>
     </div>
   </article>
 </template>
 
 <style scoped>
-.software-update-card { grid-column: 1 / -1; }
-.software-update-card .software-settings-card-head small { display: block; margin-top: 4px; color: var(--envora-muted, #61758f); font-size: 12px; }
-.update-in-dialog { padding: 0; border: 0; border-radius: 0; }
+.software-update-panel { min-width: 0; }
 .update-summary { display: flex; align-items: center; gap: 12px; margin-top: 20px; padding: 16px; border: 1px solid #e4eaf6; border-radius: 10px; background: #f6f8fd; color: #4267a5; }
 .update-summary > svg { width: 22px; height: 22px; flex-shrink: 0; }
 .update-summary > div { min-width: 0; }
@@ -96,8 +87,4 @@ function date(value) {
 .update-release-notes > div { max-height: 220px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 12px; line-height: 1.8; padding-right: 8px; }
 .update-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .update-actions :deep(.el-button + .el-button) { margin-left: 0; }
-.update-last-checked { margin-left: auto; font-size: 12px; color: var(--envora-muted, #61758f); }
-.update-auto-check { margin-top: 20px; padding-top: 16px; border-top: 1px solid #edf1f7; }
-.update-auto-check small { display: block; margin-top: 4px; }
-@media (max-width: 620px) { .update-last-checked { width: 100%; margin-left: 0; } }
 </style>

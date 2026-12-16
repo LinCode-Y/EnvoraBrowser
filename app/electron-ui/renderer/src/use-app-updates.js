@@ -2,14 +2,13 @@ import { computed, onMounted, onUnmounted, reactive, ref } from 'vue';
 
 const initialState = {
   status: 'idle', currentVersion: '', version: '', releaseDate: '', releaseNotes: '',
-  progress: null, error: '', errorAction: '', autoCheck: true, lastCheckedAt: '', supported: true,
+  progress: null, error: '', errorAction: '', lastCheckedAt: '', supported: true,
 };
 
-export function useAppUpdates({ onError }) {
+export function useAppUpdates({ onError, onCurrent }) {
   const state = ref({ ...initialState });
   const dialogVisible = ref(false);
   const busy = ref('');
-  const preferencesBusy = ref(false);
   let unsubscribe = null;
   let active = true;
   let eventRevision = 0;
@@ -29,7 +28,6 @@ export function useAppUpdates({ onError }) {
     }
     if (current.status === 'downloaded') return '更新已就绪';
     if (current.status === 'installing') return '正在准备安装';
-    if (current.status === 'available') return '发现新版本';
     if (current.status === 'error' && ['download', 'install'].includes(current.errorAction)) return '更新未完成';
     return '';
   });
@@ -51,6 +49,7 @@ export function useAppUpdates({ onError }) {
       // a newer progress/completion event with an older response snapshot.
       if (eventRevision === before) accept(result);
       if (state.value.status === 'error' && state.value.error) onError(state.value.error);
+      return state.value.status;
     } catch (error) {
       if (active && revision === actionRevision) onError(error);
     } finally {
@@ -58,18 +57,18 @@ export function useAppUpdates({ onError }) {
     }
   }
 
-  async function setAutoCheck(value) {
-    if (preferencesBusy.value || !window.kernel?.setUpdatePreferences) return;
-    preferencesBusy.value = true;
-    const before = eventRevision;
-    try {
-      const result = await window.kernel.setUpdatePreferences({ autoCheck: Boolean(value) });
-      if (eventRevision === before) accept(result);
-    } catch (error) {
-      if (active) onError(error);
-    } finally {
-      if (active) preferencesBusy.value = false;
+  async function checkFromHeader() {
+    const current = state.value;
+    // Reopen an existing transfer without replacing its progress or retry action.
+    if (!current.supported || ['downloading', 'downloaded', 'installing'].includes(current.status)
+        || (current.status === 'error' && current.errorAction !== 'check')) {
+      dialogVisible.value = true;
+      return;
     }
+    const status = await run('check');
+    if (!active || !status) return;
+    if (status === 'not-available') onCurrent();
+    else if (status !== 'error') dialogVisible.value = true;
   }
 
   onMounted(async () => {
@@ -96,5 +95,5 @@ export function useAppUpdates({ onError }) {
     if (typeof unsubscribe === 'function') unsubscribe();
   });
 
-  return reactive({ state, dialogVisible, busy, preferencesBusy, titleLabel, run, setAutoCheck });
+  return reactive({ state, dialogVisible, busy, titleLabel, run, checkFromHeader });
 }

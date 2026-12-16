@@ -706,7 +706,6 @@ ipcMain.handle('app-update:state', event => requireUpdateWindow(event).getState(
 ipcMain.handle('app-update:check', event => requireUpdateWindow(event).check({ manual: true }));
 ipcMain.handle('app-update:download', event => requireUpdateWindow(event).download());
 ipcMain.handle('app-update:cancel', event => requireUpdateWindow(event).cancel());
-ipcMain.handle('app-update:preferences', (event, input) => requireUpdateWindow(event).setPreferences({ autoCheck: input?.autoCheck }));
 ipcMain.handle('app-update:install', async event => {
   requireUpdateWindow(event);
   await updateInstallGuard.run();
