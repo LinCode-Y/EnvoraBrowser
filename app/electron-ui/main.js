@@ -4,7 +4,8 @@ const path = require('path');
 const fs = require('fs');
 const { spawn } = require('child_process');
 const crypto = require('crypto');
-const { chromeStoreExtensionId, downloadChromeStoreExtension } = require('./chrome-store');
+const { chromeStoreExtensionId } = require('./chrome-store');
+const { runExtensionTask } = require('./extension-tasks');
 const { authorizeLocalRequest } = require('./local-api-auth');
 const { openLocalWorkspace } = require('./local-workspace');
 const net = require('net');
@@ -343,92 +344,57 @@ function rememberEnvironmentLastOpenedAt(id, value) {
   return environmentLastOpenedAt.get(key) || timestamp;
 }
 
-function resolveExtensionMessage(value, manifest, extensionPath) {
-  const match = String(value || '').match(/^__MSG_([^_].*?)__$/i);
-  if (!match || !extensionPath) return String(value || '');
-  const localeRoot = path.join(extensionPath, '_locales');
-  const preferred = ['zh_CN', 'zh_TW', manifest?.default_locale, 'en', 'en_US'].filter(Boolean);
-  try {
-    for (const locale of [...preferred, ...fs.readdirSync(localeRoot)]) {
-      const file = path.join(localeRoot, locale, 'messages.json');
-      if (!fs.existsSync(file)) continue;
-      const messages = readJsonFile(file);
-      const key = Object.keys(messages).find(item => item.toLowerCase() === match[1].toLowerCase());
-      if (key && messages[key]?.message) return String(messages[key].message);
-    }
-  } catch {}
-  return String(value || '');
-}
-function extensionManifestInfo(extensionPath) {
-  const manifest = readJsonFile(path.join(extensionPath, 'manifest.json'));
-  return {
-    manifest,
-    name: resolveExtensionMessage(manifest.name, manifest, extensionPath) || manifest.name || '',
-    description: resolveExtensionMessage(manifest.description, manifest, extensionPath) || ''
-  };
-}
-function readExtensions() {
+const extensionIcons = new Map();
+function readExtensions(strict = false) {
   try {
     const rows = readJsonFile(extensionsFile());
-    let changed = false;
-    for (const row of rows) {
-      if (!row.path || !fs.existsSync(path.join(row.path, 'manifest.json'))) continue;
-      try {
-        const info = extensionManifestInfo(row.path);
-        if (/^__MSG_/i.test(String(row.name || '')) || row.name !== info.name) { row.name = info.name; changed = true; }
-        if (/^__MSG_/i.test(String(row.description || '')) || row.description !== info.description) { row.description = info.description; changed = true; }
-      } catch {}
-    }
-    if (changed) writeExtensions(rows);
+    if (!Array.isArray(rows)) throw new Error('Invalid extension registry');
     return rows;
-  } catch { return []; }
-}
-function writeExtensions(rows) { writeJsonFile(extensionsFile(), rows); }
-function findManifestDirectory(root) {
-  if (fs.existsSync(path.join(root, 'manifest.json'))) return root;
-  for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-    const found = findManifestDirectory(path.join(root, entry.name));
-    if (found) return found;
+  } catch (error) {
+    if (error.code === 'ENOENT') return [];
+    appLog('error', 'extensions.read-failed', { error });
+    if (strict) throw new Error('无法读取插件列表，已保留原记录。请检查存储目录。');
+    return [];
   }
-  return '';
 }
-function extensionIconDataUrl(extensionPath) {
+
+function writeExtensions(rows) {
+  const file = extensionsFile();
+  const temporary = file + '.' + crypto.randomUUID() + '.tmp';
   try {
-    const manifest = readJsonFile(path.join(extensionPath, 'manifest.json'));
-    const icons = manifest.icons || manifest.action?.default_icon || manifest.browser_action?.default_icon || {};
-    let iconReference = typeof icons === 'string' ? icons : Object.entries(icons)
-      .sort((a, b) => Number(b[0]) - Number(a[0]))[0]?.[1];
-    if (!iconReference) return '';
-    iconReference = String(iconReference).replace(/^\/+/, '');
-    const iconPath = path.resolve(extensionPath, iconReference);
-    if (!iconPath.startsWith(path.resolve(extensionPath)) || !fs.existsSync(iconPath)) return '';
-    const data = fs.readFileSync(iconPath);
-    if (data.length > 1024 * 1024) return '';
-    const extension = path.extname(iconPath).toLowerCase();
-    const mime = extension === '.svg' ? 'image/svg+xml' : extension === '.jpg' || extension === '.jpeg' ? 'image/jpeg' : extension === '.webp' ? 'image/webp' : 'image/png';
-    return `data:${mime};base64,${data.toString('base64')}`;
-  } catch { return ''; }
+    writeJsonFile(temporary, rows);
+    fs.renameSync(temporary, file);
+  } catch (error) {
+    try { fs.rmSync(temporary, { force: true }); } catch {}
+    throw error;
+  }
 }
+
 function extensionPublicRow(row) {
   const installed = Boolean(row.path && fs.existsSync(path.join(row.path, 'manifest.json')));
-  return { ...row, installed, iconDataUrl: installed ? extensionIconDataUrl(row.path) : '' };
+  return { ...row, installed, iconDataUrl: installed ? extensionIcons.get(row.id) || '' : '' };
 }
-async function extractExtensionArchive(archivePath, destination) {
-  fs.rmSync(destination, { recursive: true, force: true });
-  fs.mkdirSync(destination, { recursive: true });
-  await runPowerShell(`Expand-Archive -LiteralPath ${psQuote(archivePath)} -DestinationPath ${psQuote(destination)} -Force`);
-  const manifestDir = findManifestDirectory(destination);
-  if (!manifestDir) throw new Error('插件包中没有找到 manifest.json。');
-  if (path.normalize(manifestDir) !== path.normalize(destination)) {
-    const temporary = `${destination}-content`;
-    fs.rmSync(temporary, { recursive: true, force: true });
-    fs.renameSync(manifestDir, temporary);
-    fs.rmSync(destination, { recursive: true, force: true });
-    fs.renameSync(temporary, destination);
+
+async function listExtensions() {
+  const rows = readExtensions(true);
+  if (!rows.length) return [];
+  try {
+    const details = await runExtensionTask({ type: 'inspect', paths: rows.map(row => row.path) });
+    for (const [index, info] of details.entries()) {
+      if (info) {
+        const row = rows[index];
+        row.name = info.name;
+        row.description = info.description;
+        extensionIcons.set(row.id, info.iconDataUrl);
+      }
+    }
+  } catch (error) {
+    // A broken preview must not prevent disabling or deleting a plugin.
+    appLog('warn', 'extensions.preview-failed', { error });
   }
-  return readJsonFile(path.join(destination, 'manifest.json'));
+  return rows.map(extensionPublicRow);
 }
+
 function synchronizeUserAgentClientHints(config) {
   if (!config?.userAgent?.uaCH) return false;
   const previousUa = String(config.userAgent.ua || '');
@@ -799,58 +765,54 @@ function initializeAppUpdates() {
 }
 ipcMain.handle('kernels:download', async () => { await installBrowserKernel(); return listBrowserKernels(); });
 ipcMain.handle('kernels:list', () => listBrowserKernels());
-ipcMain.handle('extensions:list', () => readExtensions().map(extensionPublicRow));
+ipcMain.handle('extensions:list', listExtensions);
 const extensionStoreTasks = new Map();
 async function installExtensionFromStore(source) {
   const storeId = chromeStoreExtensionId(source);
   if (!storeId) throw new Error('请输入有效的谷歌商城插件链接或 32 位插件 ID。');
   if (extensionStoreTasks.has(storeId)) return extensionStoreTasks.get(storeId);
-  const task = (async () => {
-    const existing = readExtensions().find(row => row.storeId === storeId && row.path && fs.existsSync(path.join(row.path, 'manifest.json')));
-    if (existing) return readExtensions().map(extensionPublicRow);
-    const id = crypto.randomUUID();
-    const destination = path.join(extensionsRoot(), id);
-    try {
-      const { manifest } = await downloadChromeStoreExtension(storeId, {
-        destination, version: KERNEL_FULL_VERSION,
-        fetchImpl: (url, options) => electronNet.fetch(url, options),
-      });
-      const info = extensionManifestInfo(destination);
-      const rows = readExtensions();
-      rows.unshift({ id, storeId, name: info.name, version: manifest.version, description: info.description, source: 'store', path: destination, enabled: true, createdAt: new Date().toISOString() });
-      writeExtensions(rows);
-      return rows.map(extensionPublicRow);
-    } catch (error) {
-      fs.rmSync(destination, { recursive: true, force: true });
-      throw error;
-    }
-  })();
+  const rows = readExtensions(true);
+  if (rows.some(row => row.storeId === storeId && extensionPublicRow(row).installed)) {
+    return rows.map(extensionPublicRow);
+  }
+  const task = installExtension({ type: 'store', storeId, version: KERNEL_FULL_VERSION });
   extensionStoreTasks.set(storeId, task);
   try { return await task; } finally { extensionStoreTasks.delete(storeId); }
 }
 ipcMain.handle('extensions:install-store', (_event, source) => installExtensionFromStore(source));
-async function installExtensionFromSource(source) {
-  source = String(source || '').trim();
-  if (!source || !fs.existsSync(source)) throw new Error('所选插件文件夹不存在。');
-  if (!fs.statSync(source).isDirectory()) throw new Error('请选择已解压的插件文件夹。');
+
+function installExtensionFromSource(source) {
+  return installExtension({ type: 'local', source: String(source || '').trim() });
+}
+
+async function installExtension(task) {
   const id = crypto.randomUUID();
   const destination = path.join(extensionsRoot(), id);
-  fs.mkdirSync(extensionsRoot(), { recursive: true });
-  let manifest;
+  const pending = destination + '.pending';
+  let published = false;
+  let rows;
   try {
-    const manifestDir = findManifestDirectory(source);
-    if (!manifestDir) throw new Error('所选文件夹中没有找到 manifest.json。');
-    fs.cpSync(manifestDir, destination, { recursive: true });
-    manifest = readJsonFile(path.join(destination, 'manifest.json'));
-    const info = extensionManifestInfo(destination);
-    const rows = readExtensions();
-    rows.unshift({ id, name: info.name || path.basename(source, path.extname(source)), version: manifest.version || '', description: info.description, source: 'upload', fileName: path.basename(source), path: destination, enabled: true, createdAt: new Date().toISOString() });
+    const info = await runExtensionTask({ ...task, destination: pending });
+    // Re-read after the await so concurrent installs and toggles cannot be lost.
+    rows = readExtensions(true);
+    const origin = task.type === 'store'
+      ? { source: 'store', storeId: task.storeId }
+      : { source: 'upload', fileName: path.basename(task.source) };
+    rows.unshift({
+      id, ...origin, name: info.name, version: info.version, description: info.description,
+      path: destination, enabled: true, createdAt: new Date().toISOString()
+    });
+    fs.renameSync(pending, destination);
+    published = true;
     writeExtensions(rows);
-    return rows.map(extensionPublicRow);
+    extensionIcons.set(id, info.iconDataUrl);
   } catch (error) {
-    fs.rmSync(destination, { recursive: true, force: true });
+    appLog('error', 'extensions.install-failed', { type: task.type, error });
+    await fs.promises.rm(published ? destination : pending, { recursive: true, force: true, maxRetries: 3 })
+      .catch(cleanupError => appLog('warn', 'extensions.cleanup-failed', { id, error: cleanupError }));
     throw error;
   }
+  return rows.map(extensionPublicRow);
 }
 ipcMain.handle('extensions:select-folder', async () => {
   const picked = await dialog.showOpenDialog({
@@ -869,7 +831,7 @@ ipcMain.handle('extensions:upload', async () => {
   return installExtensionFromSource(picked.filePaths[0]);
 });
 ipcMain.handle('extensions:update', (_event, input = {}) => {
-  const rows = readExtensions();
+  const rows = readExtensions(true);
   const row = rows.find(item => String(item.id) === String(input.id));
   if (!row) throw new Error('插件不存在。');
   if (Object.prototype.hasOwnProperty.call(input, 'enabled')) row.enabled = Boolean(input.enabled);
@@ -879,11 +841,12 @@ ipcMain.handle('extensions:update', (_event, input = {}) => {
   return rows.map(extensionPublicRow);
 });
 ipcMain.handle('extensions:delete', (_event, id) => {
-  const rows = readExtensions();
+  const rows = readExtensions(true);
   const row = rows.find(item => String(item.id) === String(id));
   if (row?.path && path.resolve(row.path).startsWith(path.resolve(extensionsRoot()))) fs.rmSync(row.path, { recursive: true, force: true });
   const next = rows.filter(item => String(item.id) !== String(id));
   writeExtensions(next);
+  extensionIcons.delete(row?.id);
   return next.map(extensionPublicRow);
 });
 

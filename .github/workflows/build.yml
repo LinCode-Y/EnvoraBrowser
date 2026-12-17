@@ -20,4 +20,5 @@ jobs:
       - run: npm ci
       - run: npm run test:update
       - run: npm run test:cookies
+      - run: npm run test:extensions
       - run: npm run build

@@ -49,6 +49,8 @@ files:
   - window-sync-console.js
   - cookie-parser.js
   - chrome-store.js
+  - extension-tasks.js
+  - extension-worker.js
   - environment-record-merge.js
   - fingerprint-profile.js
   - kernel-catalog.js

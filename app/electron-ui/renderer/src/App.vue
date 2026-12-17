@@ -225,6 +225,11 @@ const extensions = ref([]);
 const extensionLoading = ref(false);
 const extensionAddDialogVisible = ref(false);
 const extensionLocalPath = ref("");
+const extensionPathParts = computed(() => {
+  const path = extensionLocalPath.value;
+  const split = Math.max(path.lastIndexOf("\\"), path.lastIndexOf("/"), 0);
+  return { parent: path.slice(0, split), folder: path.slice(split) };
+});
 const extensionAddMethod = ref("store");
 const extensionStoreSource = ref("");
 const extensionDragActive = ref(false);
@@ -2201,7 +2206,7 @@ async function loadExtensions() {
   try {
     extensions.value = await window.kernel.listExtensions();
   } catch (error) {
-    ElMessage.error(error.message || "插件列表加载失败");
+    ElMessage.error(cleanIpcError(error, "插件列表加载失败"));
   } finally {
     extensionLoading.value = false;
   }
@@ -2214,7 +2219,7 @@ async function uploadExtension() {
       ElMessage.success("插件已添加，并设为环境默认安装");
     }
   } catch (error) {
-    ElMessage.error(error.message || "插件添加失败");
+    ElMessage.error(cleanIpcError(error, "插件添加失败"));
   }
 }
 function openExtensionAddDialog() {
@@ -2263,7 +2268,7 @@ async function submitExtensionAdd() {
     ElMessage.success("插件已添加");
     extensionAddDialogVisible.value = false;
   } catch (error) {
-    ElMessage.error(error.message || "插件添加失败");
+    ElMessage.error(cleanIpcError(error, "插件添加失败"));
   } finally {
     extensionAdding.value = false;
   }
@@ -2276,7 +2281,7 @@ async function toggleExtension(row, enabled) {
     });
     ElMessage.success(enabled ? "已设为默认安装" : "已停止默认安装");
   } catch (error) {
-    ElMessage.error(error.message || "插件状态修改失败");
+    ElMessage.error(cleanIpcError(error, "插件状态修改失败"));
   }
 }
 async function deleteExtension(row) {
@@ -2290,7 +2295,7 @@ async function deleteExtension(row) {
     ElMessage.success("插件已删除");
   } catch (error) {
     if (error !== "cancel" && error !== "close")
-      ElMessage.error(error.message || "插件删除失败");
+      ElMessage.error(cleanIpcError(error, "插件删除失败"));
   }
 }
 async function downloadKernel(row) {
@@ -6997,8 +7002,10 @@ onUnmounted(() =>
             v-if="extensionLocalPath"
             class="extension-selected-path"
             :title="extensionLocalPath"
-            >{{ extensionLocalPath }}</span
           >
+            <span>{{ extensionPathParts.parent }}</span>
+            <span>{{ extensionPathParts.folder }}</span>
+          </span>
           <span v-else class="extension-folder-control"
             ><svg viewBox="0 0 24 24" aria-hidden="true">
               <path

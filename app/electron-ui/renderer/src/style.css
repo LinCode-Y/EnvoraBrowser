@@ -4811,7 +4811,7 @@ dd {
 .extension-add-title>div { display:grid;gap:4px; }
 .extension-add-title b { color:var(--envora-ink);font-size:15px; }
 .extension-add-title small { color:var(--envora-muted);font-size:13px; }
-.extension-add-body { display:grid;gap:16px; }
+.extension-add-body { display:grid;grid-template-columns:minmax(0,1fr);gap:16px; }
 .extension-method-tabs { display:grid;grid-template-columns:1fr 1fr;gap:10px; }
 .extension-method-tabs button { min-width:0;height:66px;padding:0 14px;display:flex;align-items:center;gap:11px;border:1px solid var(--envora-border);border-radius:11px;color:var(--envora-text);background:#fff;text-align:left;cursor:pointer;transition:.17s ease; }
 .extension-method-tabs button:hover { border-color:var(--envora-border);background:var(--envora-white); }
@@ -4838,7 +4838,9 @@ dd {
 .extension-upload-icon svg { width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round; }
 .extension-folder-control { display:inline-flex;align-items:center;gap:7px;height:30px;margin-top:11px;padding:0 12px;color:var(--envora-blue);border:1px solid var(--envora-border);border-radius:8px;background:#fff;box-sizing:border-box;font-size:13px;font-weight:500; }
 .extension-folder-control svg { width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round; }
-.extension-selected-path { display:block;max-width:100%;height:30px;margin-top:11px;padding:6px 10px;overflow:hidden;color:var(--envora-text);border:1px solid var(--envora-border);border-radius:8px;background:#fff;box-sizing:border-box;font-size:13px;text-overflow:ellipsis;white-space:nowrap; }
+.extension-selected-path { display:flex;align-items:center;max-width:100%;height:30px;margin-top:11px;padding:6px 10px;overflow:hidden;color:var(--envora-text);border:1px solid var(--envora-border);border-radius:8px;background:#fff;box-sizing:border-box;font-size:13px; }
+.extension-selected-path > span { min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.extension-selected-path > span:last-child { flex-shrink:0;max-width:100%; }
 .extension-table-card { min-height: 0; overflow: hidden; border: 1px solid var(--envora-border) !important; border-radius: 13px !important; }
 .extension-nav-icon { width: 19px !important; height: 19px !important; stroke-width: 1.7 !important; }
 .extension-name-cell { display: flex; align-items: center; gap: 12px; min-width: 0; }
