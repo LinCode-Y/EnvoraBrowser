@@ -8,14 +8,13 @@ if errorlevel 1 (
   echo Install Rust with the x86_64-pc-windows-msvc toolchain.
   exit /b 1
 )
-if not exist "..\electron-ui\node_modules\app-builder-lib\package.json" (
-  call npm.cmd ci --ignore-scripts --prefix ..\electron-ui
-  if errorlevel 1 exit /b 1
-)
-if not exist "node_modules\.bin\tauri.cmd" (
-  call npm.cmd ci
-  if errorlevel 1 exit /b 1
-)
+if not exist "node_modules\.bin\tauri.cmd" goto install
+if not exist "node_modules\@noble\hashes\blake2.js" goto install
+if exist "node_modules\electron-updater\package.json" goto ready
+:install
+call npm.cmd ci
+if errorlevel 1 exit /b 1
+:ready
 if /i "%~1"=="test" (
   call npm.cmd run prepare:app
   if errorlevel 1 exit /b 1

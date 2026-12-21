@@ -7,15 +7,10 @@ const fs = require("node:fs"),
 const http = require("node:http"),
   crypto = require("node:crypto"),
   zlib = require("node:zlib");
-const { createRequire } = require("node:module");
-const old = createRequire(
-  path.resolve(__dirname, "../../electron-ui/package.json"),
-);
-const { NsisUpdater } = old("electron-updater");
-const { ElectronHttpExecutor } = old(
+const { NsisUpdater } = require("electron-updater");
+const { ElectronHttpExecutor } = require(
   "electron-updater/out/electronHttpExecutor",
 );
-const { createAppUpdateService } = old("./app-update");
 const { version } = require("../package.json");
 const directory =
   process.env.ENVORA_RELEASE_DIR ||
@@ -23,7 +18,7 @@ const directory =
 const primary = "Envora-" + version + "-x64-setup.exe";
 const alias = "Envora-Tauri-" + version + "-x64-setup.exe";
 const file = (name) => path.join(directory, name);
-const manifest = old("js-yaml").load(
+const manifest = require("js-yaml").load(
   fs.readFileSync(file("latest.yml"), "utf8"),
 );
 const prefix = "/LinCode-Y/EnvoraBrowser/releases";
@@ -66,7 +61,21 @@ test("GitHub assets match both Tauri selectors and Electron's SHA-512 feed", asy
     map.files[0].sizes.reduce((a, b) => a + b, 0),
     manifest.files[0].size,
   );
-  assert.equal(map.files[0].sizes.length, map.files[0].checksums.length);
+  const { blake2b } = await import("@noble/hashes/blake2.js");
+  const { sizes, checksums } = map.files[0];
+  assert.equal(sizes.length, checksums.length);
+  const fd = fs.openSync(file(primary), "r");
+  try {
+    const buffer = Buffer.alloc(32768);
+    for (const [i, length] of sizes.entries()) {
+      assert.ok(length > 0 && length <= buffer.length);
+      assert.equal(fs.readSync(fd, buffer, 0, length, null), length);
+      const digest = blake2b(buffer.subarray(0, length), { dkLen: 18 });
+      assert.equal(Buffer.from(digest).toString("base64"), checksums[i]);
+    }
+  } finally {
+    fs.closeSync(fd);
+  }
 });
 
 // Use the production GitHub provider with a loopback transport. Never execute a downloaded file.
@@ -119,17 +128,9 @@ async function fixture(t, previous, corrupt = false) {
     }
   }
   const config = path.join(tmp, "app-update.yml");
-  const published = path.resolve(
-    __dirname,
-    "../../../outputs/Envora-" +
-      previous +
-      "-public/win-unpacked/resources/app-update.yml",
-  );
   fs.writeFileSync(
     config,
-    fs.existsSync(published)
-      ? fs.readFileSync(published)
-      : "provider: github\nowner: LinCode-Y\nrepo: EnvoraBrowser\nprivate: false\nupdaterCacheDirName: envora-manager-updater\n",
+    "provider: github\nowner: LinCode-Y\nrepo: EnvoraBrowser\nprivate: false\nupdaterCacheDirName: envora-manager-updater\n",
   );
   const updater = new NsisUpdater(null, {
     version: previous,
@@ -150,43 +151,28 @@ async function fixture(t, previous, corrupt = false) {
   updater.spawnLog = async (exe, args) => {
     invocation = { exe, args };
   };
-  updater.quitAndInstall = (silent, restart) => {
-    assert.equal(updater.install(silent, restart), true);
-  };
-  let createService = createAppUpdateService;
-  const archive = path.join(path.dirname(published), "app.asar");
-  if (fs.existsSync(archive)) {
-    const asar = old("@electron/asar");
-    const modulePath = path.join(tmp, "app-update.cjs");
-    fs.writeFileSync(modulePath, asar.extractFile(archive, "app-update.js"));
-    createService = require(modulePath).createAppUpdateService;
-  }
-  const service = createService({
-    updater,
-    currentVersion: previous,
-    preferencesPath: path.join(tmp, "preferences.json"),
-  });
+  updater.autoDownload = false;
+  updater.autoInstallOnAppQuit = false;
+  updater.allowDowngrade = false;
   t.after(async () => {
-    service.dispose();
+    updater.removeAllListeners();
     await new Promise((resolve) => server.close(resolve));
     assert.equal(path.dirname(tmp), path.resolve(os.tmpdir()));
     assert.ok(path.basename(tmp).startsWith("envora-update-test-"));
     fs.rmSync(tmp, { recursive: true, force: true });
   });
-  return { service, requests, installed: () => invocation };
+  return { updater, requests, installed: () => invocation };
 }
 for (const previous of ["1.1.94", "1.1.95", "1.1.96", "1.1.97", "1.1.98"]) {
   test("Electron " + previous + " recognizes " + tag, async (t) => {
     const f = await fixture(t, previous);
-    const state = await f.service.check();
-    assert.equal(state.status, "available", state.error);
-    assert.equal(state.version, version);
+    const { updateInfo } = await f.updater.checkForUpdates();
+    assert.equal(updateInfo.version, version);
     assert.ok(!f.requests.includes(download + primary));
-
-    const complete = await f.service.download();
-    assert.equal(complete.status, "downloaded", complete.error);
+    const files = await f.updater.downloadUpdate();
+    assert.ok(files.length);
     assert.equal(f.installed(), undefined);
-    f.service.install();
+    assert.equal(f.updater.install(true, true), true);
     assert.deepEqual(f.installed().args, ["--updated", "/S", "--force-run"]);
     assert.equal(
       await hash(f.installed().exe, "sha512", "base64"),
@@ -196,8 +182,7 @@ for (const previous of ["1.1.94", "1.1.95", "1.1.96", "1.1.97", "1.1.98"]) {
 }
 test("Electron refuses damaged payload", async (t) => {
   const f = await fixture(t, "1.1.98", true);
-  assert.equal((await f.service.check()).status, "available");
-  assert.equal((await f.service.download()).status, "error");
-  assert.throws(() => f.service.install());
+  await f.updater.checkForUpdates();
+  await assert.rejects(f.updater.downloadUpdate());
   assert.equal(f.installed(), undefined);
 });

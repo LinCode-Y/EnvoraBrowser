@@ -1,4 +1,4 @@
-name: Build manager
+name: Envora Windows
 on:
   push:
   pull_request:
@@ -7,18 +7,21 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    env:
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_INCREMENTAL: '0'
     defaults:
       run:
-        working-directory: app/electron-ui
+        working-directory: app/tauri-ui
+        shell: cmd
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: app/electron-ui/package-lock.json
+          cache-dependency-path: app/tauri-ui/package-lock.json
       - run: npm ci
-      - run: npm run test:update
-      - run: npm run test:cookies
-      - run: npm run test:extensions
-      - run: npm run build
+      - run: npm run prepare:app
+      - run: cargo fmt --manifest-path src-tauri/Cargo.toml --check
+      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml --features custom-protocol -- --test-threads=1

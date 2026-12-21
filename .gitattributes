@@ -7,8 +7,9 @@
 *.md text eol=lf
 *.yml text eol=lf
 *.json text eol=lf
-*.ps1 text eol=crlf
 *.png binary
 *.ico binary
 *.ttf binary
 *.xlsx binary
+*.cmd text eol=crlf
+licenses/CHROMIUM-THIRD-PARTY.html linguist-documentation=true

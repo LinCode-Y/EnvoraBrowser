@@ -1,5 +1,5 @@
 # Chromium runtime
 
-The compiled Windows x64 runtime is distributed as a GitHub Release asset. Run `node scripts/setup-kernel.cjs` from the repository root to download, verify and extract it. The archive is excluded from Git history.
+The Windows x64 runtime is distributed as a precompiled GitHub Release asset. In `app/tauri-ui`, run `node scripts/kernel.mjs` to prepare the archive. The build checks the size and SHA-256 against `bundled-kernel.json` before packaging. The archive is excluded from Git history.
 
-Application source licensing does not relicense the separately distributed browser runtime. See `../licenses/KERNEL-NOTICE.md`.
+For the separate runtime terms, see [the kernel notice](../licenses/KERNEL-NOTICE.md).

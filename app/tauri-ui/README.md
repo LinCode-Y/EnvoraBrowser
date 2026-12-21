@@ -26,4 +26,4 @@ build.cmd test
 build.cmd
 ```
 
-构建更新清单和兼容测试使用相邻 `../electron-ui` 的开发依赖。只运行开发界面可在本目录执行 `npm ci` 和 `npm start`。开发界面使用本版工作区，隔离测试请按[发布验证说明](RELEASE.md)运行。
+打包脚本直接生成旧版可识别的更新清单。`electron-updater` 仅用于开发阶段的兼容测试，安装包不包含它。只运行开发界面可在本目录执行 `npm ci` 和 `npm start`。开发界面使用本版工作区，隔离测试请按[发布验证说明](RELEASE.md)运行。

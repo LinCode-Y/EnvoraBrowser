@@ -1,4 +1,4 @@
-// Electron can wrap a rejected invoke more than once. Keep the original error
+// A rejected IPC call can have nested error prefixes. Keep the original error
 // intact for diagnostics and strip the transport details only for display.
 const errorPrefix = /^(?:Error invoking remote method (?:'[^']*'|"[^"]*"):\s*|Error:\s*)+/i;
 

@@ -13,14 +13,27 @@ import {
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
-import { createRequire } from "node:module";
+import { gzipSync } from "node:zlib";
+import { blake2b } from "@noble/hashes/blake2.js";
 
-const require = createRequire(
-  new URL("../../electron-ui/package.json", import.meta.url),
-);
-const {
-  buildBlockMap,
-} = require("app-builder-lib/out/targets/blockmap/blockmap.js");
+// Legacy clients read block sizes from the v2 map. Use fixed 32 KiB blocks
+// so packaging needs no desktop runtime or external packaging tool.
+async function writeBlockMap(input, output) {
+  const sizes = [];
+  const checksums = [];
+  const hash = createHash("sha512");
+  let size = 0;
+  for await (const bytes of createReadStream(input, { highWaterMark: 32768 })) {
+    size += bytes.length;
+    hash.update(bytes);
+    sizes.push(bytes.length);
+    checksums.push(Buffer.from(blake2b(bytes, { dkLen: 18 })).toString("base64"));
+  }
+  const map = { version: "2", files: [{ name: "file", offset: 0, sizes, checksums }] };
+  writeFileSync(output, gzipSync(JSON.stringify(map)));
+  return { size, sha512: hash.digest("base64") };
+}
+
 const config = JSON.parse(readFileSync("src-tauri/tauri.conf.json", "utf8"));
 const version = config.version;
 if (
@@ -48,7 +61,7 @@ const metadata = JSON.parse(
   ),
 );
 const folder = join(metadata.target_directory, "release", "bundle", "nsis");
-const input = join(folder, config.productName+"_" + version + "_x64-setup.exe");
+const input = join(folder, config.productName + "_" + version + "_x64-setup.exe");
 const canonical = "Envora-" + version + "-x64-setup.exe";
 const legacy = "Envora-Tauri-" + version + "-x64-setup.exe";
 // Leave prior builds untouched even when the same version is rebuilt locally.
@@ -59,11 +72,7 @@ const main = join(stage, canonical);
 copyFileSync(input, main, constants.COPYFILE_FICLONE);
 copyFileSync(main, join(stage, legacy), constants.COPYFILE_FICLONE);
 const blockmap = canonical + ".blockmap";
-const { size, sha512 } = await buildBlockMap(
-  main,
-  "gzip",
-  join(stage, blockmap),
-);
+const { size, sha512 } = await writeBlockMap(main, join(stage, blockmap));
 async function digest(path, algorithm = "sha256", encoding = "hex") {
   const hash = createHash(algorithm);
   for await (const chunk of createReadStream(path)) hash.update(chunk);

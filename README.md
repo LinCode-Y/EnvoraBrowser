@@ -104,37 +104,15 @@ Envora 是一款面向 **Windows** 的指纹浏览器，从 1.2.0 起使用 **Ta
 
 **1.2.0** 请阅读 [Windows 构建与运行说明](app/tauri-ui/README.md)和[发布验证步骤](app/tauri-ui/RELEASE.md)。安装版运行时无需 Node.js 或 PowerShell。
 
-### 保留的 Electron 版
+在 Windows 上准备好 Rust、MSVC、Windows SDK 和 Node.js 后，从项目根目录运行以下命令。
 
-需要 **Windows x64**、**Node.js 22.12 或更高版本**和 **npm**。
-
-```powershell
-git clone https://github.com/LinCode-Y/EnvoraBrowser.git
-cd EnvoraBrowser
-
-# 下载并校验预编译内核
-node scripts/setup-kernel.cjs
-
-# 安装依赖并启动指纹浏览器
-cd app/electron-ui
-npm ci
-npm run dev
+```cmd
+cd app\tauri-ui
+build.cmd test
+build.cmd
 ```
 
-内核脚本从本仓库 Release 下载指定版本，校验 SHA-256 后解压至 `data/browser-kernels/`。也可通过 `ENVORA_DEV_CHROME` 指定兼容内核的绝对路径。
-
-<details>
-<summary><b>构建安装包</b></summary>
-
-完成上述内核下载和依赖安装后，在 `app/electron-ui/` 目录运行：
-
-```powershell
-npm run package:bundled
-```
-
-产物位于 `app/electron-ui/release/`。只编译指纹浏览器界面可运行 `npm run build`。
-
-</details>
+当前分支只维护新版。原版源码可在 [v1.1.98 标签](https://github.com/LinCode-Y/EnvoraBrowser/tree/v1.1.98) 查看。
 
 从 **1.1.94** 起，原版 Windows 安装版支持在软件内检查和下载更新。确认安装 1.2.0 会另外安装新应用，旧版仍可能继续提示更新。更早版本请手动下载安装包。
 
@@ -143,9 +121,7 @@ npm run package:bundled
 
 ```text
 app/tauri-ui/        1.2.0 应用源码与前端
-app/electron-ui/     原版应用源码与前端
-app/*.ps1           本地启动脚本
-scripts/            预编译内核下载与校验
+app/tauri-ui/scripts/  前端构建、内核校验与更新附件生成
 kernel/README.md    内核获取说明
 docs/images/        项目展示与截图
 licenses/           第三方许可证

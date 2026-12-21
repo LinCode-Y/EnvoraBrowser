@@ -1,6 +1,4 @@
 node_modules/
-app/electron-ui/dist/
-app/electron-ui/release*/
 release/
 data/
 kernel/packages/
