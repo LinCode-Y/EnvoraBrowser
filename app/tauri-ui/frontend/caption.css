@@ -1,0 +1,40 @@
+.window-controls {
+  position: fixed;
+  right: 0;
+  top: 0;
+  height: 40px;
+  display: flex;
+  z-index: 2147483646;
+}
+.window-controls button {
+  width: 46px;
+  border: none;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 0;
+  color: var(--envora-ink, #25343a);
+}
+.window-controls button svg {
+  width: 12px;
+  height: 12px;
+  stroke: currentColor;
+  stroke-width: 1;
+  fill: none;
+  pointer-events: none;
+}
+.window-controls button:hover {
+  background: #80808028;
+}
+.window-controls button:disabled {
+  opacity: 0.4;
+}
+.window-controls button:last-child:hover {
+  color: white;
+  background: #c42b1c;
+}
+.sync-console-title,
+.envora-titlebar {
+  user-select: none;
+}

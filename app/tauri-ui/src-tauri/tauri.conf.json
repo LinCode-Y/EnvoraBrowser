@@ -1,0 +1,43 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Envora 1.2",
+  "mainBinaryName": "Envora",
+  "version": "1.2.0",
+  "identifier": "com.envora.desktop.v2",
+  "build": {
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:*; object-src 'none'; frame-src 'none'; base-uri 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "../.kernel/Envora-Chromium-158.0.8127.37-win-x64.zip": "kernels/Envora-Chromium-158.0.8127.37-win-x64.zip",
+      "../assets/Envora-批量创建环境模板.xlsx": "Envora-批量创建环境模板.xlsx"
+    },
+    "windows": {
+      "allowDowngrades": false,
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "installerHooks": "installer/hooks.nsh",
+        "languages": [
+          "SimpChinese",
+          "English"
+        ],
+        "compression": "zlib"
+      }
+    }
+  }
+}

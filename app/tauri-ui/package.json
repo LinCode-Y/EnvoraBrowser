@@ -1,0 +1,27 @@
+{
+  "name": "envora-tauri",
+  "version": "1.2.0",
+  "private": true,
+  "scripts": {
+    "prepare:app": "node scripts/kernel.mjs && node scripts/frontend.mjs",
+    "build": "npm run prepare:app && tauri build --no-bundle",
+    "package": "npm run prepare:app && tauri build --bundles nsis && node scripts/installer.mjs",
+    "start": "npm run prepare:app && tauri dev --no-watch",
+    "test:release": "node --test tests/release.test.cjs tests/installer.test.cjs",
+    "test": "cargo test --manifest-path src-tauri/Cargo.toml --release"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2",
+    "@tauri-apps/api": "^2",
+    "vite": "8.2.1",
+    "vue": "3.5.41",
+    "@vue/compiler-dom": "3.5.41",
+    "@vitejs/plugin-vue": "6.0.8",
+    "@element-plus/icons-vue": "2.3.2",
+    "@lucide/vue": "1.47.0",
+    "element-plus": "2.14.4",
+    "country-flag-icons": "1.6.20",
+    "jsqr": "1.4.0"
+  },
+  "license": "GPL-3.0-only"
+}

@@ -1,0 +1,49 @@
+[package]
+name = "envora-tauri"
+version = "1.2.0"
+edition = "2021"
+build = "build.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-ico"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-global-shortcut = "2"
+rfd = "0.15"
+serde_json = "1"
+tzf-rs = "1"
+data-encoding = "2"
+hmac = "0.12"
+sha1 = "0.10"
+anyhow = "1"
+dunce = "1"
+wmi = "0.18"
+iana-time-zone = "0.1"
+serde = {version="1",features= ["derive"] }
+chacha20poly1305 = "0.10"
+base64 = "0.22"
+windows-sys = {version="0.61", features= ["Win32_Security_Cryptography", "Win32_UI_WindowsAndMessaging", "Win32_System_Threading", "Win32_System_Diagnostics_ToolHelp", "Win32_UI_Shell", "Win32_Storage_FileSystem", "Win32_Globalization"] }
+rusqlite = {version="0.37",features= ["bundled"] }
+uuid = {version="1",features= ["v4"] }
+chrono = "0.4"
+tempfile = "3"
+zip = {version="4",default-features=false,features= ["deflate"] }
+sha2 = { version="0.10",features= ["oid"] }
+prost = "0.14"
+rsa = "0.9"
+p256 = {version="0.13",features= ["ecdsa"] }
+reqwest = {version="0.12",features= ["blocking", "json", "socks"] }
+tungstenite = "0.28"
+tiny_http = "0.12"
+url = "2"
+calamine = "0.31"
+rust_xlsxwriter = "0.90"
+semver = "1"
+walkdir = "2"
+regex = "1"
+zeroize = "1"
+[features]
+custom-protocol = ["tauri/custom-protocol"]
+smoke = []

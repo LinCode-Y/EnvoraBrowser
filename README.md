@@ -31,7 +31,7 @@
 | 为环境分别管理配置、Cookie、网站账号与本地存储。 | 配置 HTTP / SOCKS5 代理，查看出口地址与连接状态。 | 即时筛选、常用环境、批量操作与托盘菜单。 |
 | 通过分组、标签和备注整理不同任务。 | 将代理关联到环境，集中维护网络配置。 | 支持导入导出、扩展管理与本地自动化 API。 |
 
-Envora 是一款面向 **Windows** 的指纹浏览器，使用 **Electron + Vue 3** 构建应用界面，配合独立分发的定制 Chromium 内核。环境工作台内置官方项目入口，可直接获取免费版本、更新和项目说明。
+Envora 是一款面向 **Windows** 的指纹浏览器，从 1.2.0 起使用 **Tauri 2 + Rust + Vue 3**，配合独立分发的定制 Chromium 内核。环境工作台内置官方项目入口，可直接获取免费版本、更新和项目说明。
 
 ## 界面预览
 
@@ -84,13 +84,15 @@ Envora 是一款面向 **Windows** 的指纹浏览器，使用 **Electron + Vue 
 
 ## 下载与开始使用
 
+**1.2.0 是独立应用。** 从旧版检查更新或手动安装，首次打开「Envora 1.2」都会进入空工作区。旧程序和原数据保留，使用原快捷方式即可访问。新旧版本不导入或同步彼此的数据。Cookie 缓存、自动填充和多窗口同步存在差异，详见[新版说明](app/tauri-ui/README.md)。
+
 **[前往 Releases，下载最新 Windows x64 安装包 →](https://github.com/LinCode-Y/EnvoraBrowser/releases/latest)**
 
 | 文件 | 用途 |
 | :--- | :--- |
-| `Envora-Setup-<版本>.exe` | 完整安装包，已附带内核，普通用户下载这个即可。 |
-| `Envora-Chromium-<版本>-win-x64.zip` | 独立预编译内核，供源码运行或自行打包使用。 |
-| `SHA256SUMS.txt` | 安装包与内核的 SHA-256 校验和。 |
+| `Envora-1.2.0-x64-setup.exe` | 完整安装包，已附带内核，普通用户下载这个即可。 |
+| `Envora-Tauri-1.2.0-x64-setup.exe` | 仅供早期预览版识别，内容与上面的安装包相同，无须重复下载。 |
+| `SHA256SUMS.txt` | 安装包和更新附件的 SHA-256 校验和。 |
 
 1. 安装并打开 Envora，无需另外安装 Google Chrome。
 2. 创建浏览器环境，按需设置分组、代理、账号和备注。
@@ -99,6 +101,10 @@ Envora 是一款面向 **Windows** 的指纹浏览器，使用 **Electron + Vue 
 公开版内核不附带 Widevine CDM，依赖该组件的 DRM 内容不可用。更新或迁移前请备份本地环境资料。
 
 ## 从源码运行
+
+**1.2.0** 请阅读 [Windows 构建与运行说明](app/tauri-ui/README.md)和[发布验证步骤](app/tauri-ui/RELEASE.md)。安装版运行时无需 Node.js 或 PowerShell。
+
+### 保留的 Electron 版
 
 需要 **Windows x64**、**Node.js 22.12 或更高版本**和 **npm**。
 
@@ -130,13 +136,14 @@ npm run package:bundled
 
 </details>
 
-从 **1.1.94** 起，Windows 安装版会检查正式新版本，并支持在软件内下载。下载完成后，用户确认才会重启安装；可以稍后安装，原有环境、登录数据和设置保留。软件设置中可手动检查或关闭自动检查。更旧版本需要先手动安装一次支持更新的版本。开发预览不检查或安装更新，发布所需附件与验证方式见[软件内更新说明](docs/in-app-updates.md)。
+从 **1.1.94** 起，原版 Windows 安装版支持在软件内检查和下载更新。确认安装 1.2.0 会另外安装新应用，旧版仍可能继续提示更新。更早版本请手动下载安装包。
 
 <details>
 <summary><b>项目目录</b></summary>
 
 ```text
-app/electron-ui/     指纹浏览器应用源码与前端
+app/tauri-ui/        1.2.0 应用源码与前端
+app/electron-ui/     原版应用源码与前端
 app/*.ps1           本地启动脚本
 scripts/            预编译内核下载与校验
 kernel/README.md    内核获取说明

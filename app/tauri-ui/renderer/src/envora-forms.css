@@ -1,0 +1,171 @@
+/* The same field surface is used in the main window, dialogs and popovers. */
+:root {
+  --envora-field-border: #c9d5e6;
+  --envora-field-hover: #8da9d6;
+  --envora-focus-ring: rgba(var(--envora-blue-rgb), .14);
+  --envora-control-radius: 8px;
+}
+
+.el-input, .el-textarea, .el-select {
+  --el-input-text-color: var(--envora-ink);
+  --el-input-icon-color: var(--envora-muted);
+}
+
+.el-input__wrapper, .el-select__wrapper, .el-textarea__inner {
+  --field-line: var(--envora-field-border);
+  --field-halo: 0 1px 2px rgba(var(--envora-shadow-rgb), .045);
+  box-sizing: border-box;
+  border-radius: var(--envora-control-radius);
+  background-color: var(--envora-white);
+  /* Override Element Plus state shadows once, including nested number inputs. */
+  box-shadow: inset 0 0 0 1px var(--field-line), var(--field-halo) !important;
+  transition: box-shadow .16s ease, background-color .16s ease;
+}
+
+.el-input__wrapper, .el-select__wrapper {
+  min-height: var(--envora-control-height, 36px);
+  padding-inline: 12px;
+}
+.el-form, .envora-designed-dialog {
+  --envora-control-height: 40px;
+}
+.el-dialog :is(.el-form, .account-entry-card) > .el-form-item:not(.el-form-item--label-top) > .el-form-item__label {
+  align-items: center;
+  min-height: var(--envora-control-height);
+}
+.el-textarea__inner {
+  padding: 9px 12px;
+  line-height: 1.6;
+}
+.el-textarea .el-input__count {
+  font-variant-numeric: tabular-nums;
+  color: var(--envora-muted);
+  border-radius: 4px;
+}
+.el-input__inner, .el-textarea__inner, .el-select__input {
+  caret-color: var(--envora-blue);
+}
+.el-select__caret {
+  color: var(--envora-muted);
+  font-size: 15px;
+}
+
+:is(.el-input__wrapper, .el-select__wrapper, .el-textarea__inner):hover {
+  --field-line: var(--envora-field-hover);
+}
+.el-input__wrapper:is(.is-focus, :focus-within),
+.el-select__wrapper:is(.is-focused, :focus-within),
+.el-textarea__inner:focus {
+  --field-line: var(--envora-blue);
+  --field-halo: 0 0 0 3px var(--envora-focus-ring);
+}
+.el-input__wrapper.is-focus .el-input__prefix,
+.el-select__wrapper.is-focused :is(.el-select__prefix, .el-select__caret) {
+  color: var(--envora-blue);
+}
+.el-form-item__label {
+  color: var(--envora-ink);
+  font-weight: 500;
+  transition: color .16s ease;
+}
+.el-form-item:focus-within > .el-form-item__label {
+  color: var(--envora-blue-hover);
+}
+.el-form-item.is-error > .el-form-item__label {
+  color: var(--el-color-danger);
+}
+.el-form-item__error {
+  padding-top: 3px;
+  line-height: 1.2;
+}
+.el-form-item.is-error :is(.el-input__wrapper, .el-select__wrapper, .el-textarea__inner),
+.el-message-box__input .invalid .el-input__wrapper,
+.el-input.is-exceed .el-input__wrapper,
+.el-textarea.is-exceed .el-textarea__inner {
+  --field-line: var(--el-color-danger);
+  --envora-focus-ring: color-mix(in srgb, var(--el-color-danger) 15%, transparent);
+}
+.el-input.is-disabled .el-input__wrapper,
+.el-textarea.is-disabled .el-textarea__inner,
+.el-select__wrapper.is-disabled {
+  --field-line: var(--envora-border);
+  --field-halo: 0 0 transparent;
+  background: var(--envora-canvas);
+}
+.storage-root-control .el-input__wrapper, .browser-version-field {
+  background: var(--envora-canvas);
+}
+.browser-version-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: var(--envora-control-height);
+  padding: 0 12px;
+  box-sizing: border-box;
+  border-radius: var(--envora-control-radius);
+  box-shadow: inset 0 0 0 1px var(--envora-border);
+  color: var(--envora-text);
+}
+.browser-version-field svg:last-child {
+  margin-left: auto;
+  color: var(--envora-muted);
+}
+
+/* Keep multi-line tags legible and allow the field to grow with its content. */
+.el-select__selection .el-tag {
+  --el-tag-bg-color: var(--envora-blue-soft);
+  --el-tag-border-color: var(--el-color-primary-light-8);
+  --el-tag-text-color: var(--envora-blue-hover);
+  --el-tag-hover-color: var(--envora-blue);
+  border-radius: 6px;
+}
+.el-form .el-segmented {
+  --el-segmented-item-selected-color: var(--envora-white);
+  --el-segmented-item-selected-bg-color: var(--envora-blue);
+  --el-segmented-item-hover-color: var(--envora-blue-hover);
+  --el-segmented-item-hover-bg-color: var(--envora-canvas);
+  --el-segmented-item-active-bg-color: var(--envora-panel-border);
+  --el-segmented-bg-color: var(--envora-white);
+  padding: 4px;
+  min-height: var(--envora-control-height);
+  border-radius: var(--envora-control-radius);
+  box-shadow: inset 0 0 0 1px var(--envora-border);
+}
+.protection-segmented { width: 100%; }
+.webgl-editor > .el-segmented { margin-bottom: 12px; }
+.el-form .el-segmented__item-selected {
+  border-radius: 6px;
+}
+.el-form .el-segmented__item.is-selected { font-weight: 600; }
+.el-form .el-segmented__item-selected.is-focus-visible::before {
+  outline-color: var(--envora-blue);
+}
+
+.el-checkbox {
+  --el-checkbox-input-height: 16px;
+  --el-checkbox-input-width: 16px;
+  --el-checkbox-border-radius: 5px;
+  --el-checkbox-input-border: 1px solid #b1c2da;
+}
+.el-checkbox__inner::after {
+  border-width: 0 2px 2px 0;
+}
+.el-radio {
+  --el-radio-input-width: 16px;
+  --el-radio-input-height: 16px;
+  --el-radio-input-border: 1px solid #b1c2da;
+}
+.el-switch {
+  --el-switch-off-color: #bdcce0;
+  --el-switch-on-color: var(--envora-blue);
+}
+.el-switch__action {
+  box-shadow: 0 1px 3px rgba(var(--envora-shadow-rgb), .22);
+}
+.el-checkbox:not(.is-disabled):hover .el-checkbox__inner,
+.el-radio:not(.is-disabled):hover .el-radio__inner,
+.el-switch:not(.is-disabled):hover .el-switch__core {
+  border-color: var(--envora-blue);
+  box-shadow: 0 0 0 3px var(--envora-focus-ring);
+}

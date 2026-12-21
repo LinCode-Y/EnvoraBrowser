@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "userAgent": {
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "navigatorPlatform": "Win32",
+    "uaCH": {
+      "platform": "Windows",
+      "platformVersion": "15.0.0",
+      "architecture": "x86",
+      "bitness": "64",
+      "wow64": false,
+      "mobile": false,
+      "model": "",
+      "fullVersion": "158.0.8127.37",
+      "brands": [
+        {
+          "brand": "Not.A/Brand",
+          "version": "24"
+        },
+        {
+          "brand": "Chromium",
+          "version": "158"
+        }
+      ],
+      "fullVersionList": [
+        {
+          "brand": "Not.A/Brand",
+          "version": "24.0.0.0"
+        },
+        {
+          "brand": "Chromium",
+          "version": "158.0.8127.37"
+        }
+      ],
+      "formFactors": [
+        "Desktop"
+      ]
+    }
+  },
+  "proxy": {
+    "enabled": false
+  },
+  "geolocation": {
+    "longitude": 0,
+    "latitude": 0,
+    "accuracy": 40,
+    "enabled": true
+  },
+  "webrtc": {
+    "mode": "proxy_only"
+  },
+  "mediaDevices": {
+    "maskLabels": true
+  },
+  "hardwarePrivacy": {
+    "maskScreenLabels": true,
+    "reduceGpuDiagnostics": true,
+    "standardizeDisplayColors": true
+  },
+  "hardwareConcurrency": 16,
+  "deviceMemory": 8,
+  "maxTouchPoints": 0,
+  "canvas": {
+    "mode": "renderer-noise"
+  },
+  "audioNoise": true,
+  "clientRectsNoise": true,
+  "webgl": {
+    "unmaskedVendor": "Google Inc. (AMD)",
+    "unmaskedRenderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x000013C0) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  "webgpu": {
+    "architecture": "rdna-2",
+    "vendor": "amd"
+  },
+  "geoResolve": {
+    "enabled": false
+  },
+  "portScan": {
+    "enabled": true
+  }
+}

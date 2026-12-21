@@ -1,0 +1,345 @@
+/* Match the workspace canvas used by the native title bar at startup. */
+html.dark {
+  color-scheme: dark;
+  --envora-canvas: #10141d;
+  --envora-white: #191f2b;
+  --envora-raised: #212939;
+  --envora-field: #131a26;
+  --envora-titlebar: #121722;
+  --envora-table-heading: #202838;
+  --envora-surface-hover: #222d40;
+  --envora-panel-border: #2c3649;
+  --envora-border: #354159;
+  --envora-field-border: #39455d;
+  --envora-field-hover: #667fa8;
+  --envora-ink: #f0f4ff;
+  --envora-text: #ccd6e8;
+  --envora-muted: #a0afc8;
+  --envora-placeholder: #8595b0;
+  --envora-disabled: #72809a;
+  --envora-blue: #86afff;
+  --envora-blue-rgb: 134, 175, 255;
+  --envora-blue-hover: #a8c7ff;
+  --envora-blue-soft: #233458;
+  --envora-edit-hover: #332f53;
+  --envora-edit-edge: #594d88;
+  --envora-edit-ink: #d5caff;
+  --envora-shadow-rgb: 1, 6, 15;
+  --envora-button-primary: linear-gradient(115deg, #386feb, #5654df);
+  --envora-accent: #4776ed;
+  --envora-success: #58d8ae;
+  --envora-success-soft: #183a37;
+  --envora-danger: #ff929a;
+  --envora-danger-soft: #412430;
+  --el-bg-color-page: var(--envora-canvas);
+  --el-bg-color: var(--envora-white);
+  --el-bg-color-overlay: var(--envora-raised);
+  --el-fill-color-blank: var(--envora-white);
+  --el-fill-color: #2b364c;
+  --el-fill-color-light: var(--envora-surface-hover);
+  --el-fill-color-lighter: #1e2635;
+  --el-fill-color-extra-light: #1c2331;
+  --el-fill-color-dark: #35445f;
+  --el-text-color-primary: var(--envora-ink);
+  --el-text-color-regular: var(--envora-text);
+  --el-text-color-secondary: var(--envora-muted);
+  --el-text-color-placeholder: var(--envora-placeholder);
+  --el-text-color-disabled: var(--envora-disabled);
+  --el-border-color: var(--envora-border);
+  --el-border-color-light: var(--envora-panel-border);
+  --el-border-color-lighter: var(--envora-panel-border);
+  --el-border-color-extra-light: #252f42;
+  --el-color-primary: var(--envora-blue);
+  --el-color-primary-light-3: #739ef9;
+  --el-color-primary-light-5: #5878bf;
+  --el-color-primary-light-7: #405d96;
+  --el-color-primary-light-8: #324b79;
+  --el-color-primary-light-9: var(--envora-blue-soft);
+  --el-color-primary-dark-2: var(--envora-blue-hover);
+  --el-color-success: var(--envora-success);
+  --el-color-danger: var(--envora-danger);
+  --el-mask-color: rgb(13 19 31 / 72%);
+  --el-overlay-color-lighter: rgb(3 7 16 / 62%);
+  --el-box-shadow-light: 0 8px 28px rgb(0 4 14 / 32%);
+}
+
+html.dark ::selection { color: #fff; background: #435c9a; }
+html.dark :is(.envora-sidebar nav, .settings-scroll, .form-scroll-content, .summary, .proxy-binding-list) {
+  scrollbar-color: #414f68 transparent;
+}
+html.dark :is(.sidebar-logo, .titlebar-icon) { filter: invert(1) hue-rotate(180deg) brightness(1.35) saturate(1.5); }
+html.dark .envora-sidebar { background: #151b26; }
+html.dark .rail-create { border-color: #445b9e; }
+html.dark .rail-create .rail-create-main { color: white; }
+html.dark .rail-group button { color: var(--envora-muted); }
+html.dark .rail-group button:hover {
+  color: var(--envora-ink);
+  background: var(--envora-surface-hover);
+  border-color: transparent;
+}
+html.dark .rail-group button.active {
+  color: #99beff;
+  background: linear-gradient(95deg, #20365e, #222c49);
+  border-color: #2a3f64;
+  box-shadow: none;
+}
+html.dark .rail-group button.active::before { background: #72acff; }
+html.dark .rail-group p, html.dark .envora-titlebar small { color: var(--envora-placeholder); }
+html.dark .envora-titlebar .titlebar-divider { color: var(--envora-field-hover); }
+html.dark .envora-page-header .command-trigger:hover { background: var(--envora-surface-hover); }
+html.dark .envora-page-header :is(.settings-trigger, .software-update-button) {
+  background: var(--envora-blue-soft);
+  border-color: #354f7d;
+  color: var(--envora-blue);
+}
+html.dark .envora-page-header :is(.settings-trigger, .software-update-button):hover {
+  color: var(--envora-edit-ink);
+  background: var(--envora-edit-hover);
+  border-color: var(--envora-edit-edge);
+}
+html.dark .software-update-button .update-version { color: inherit; }
+
+/* Lists and fixed columns must use opaque surfaces while scrolling. */
+html.dark :is(.envora-data-table, .data-table-footer, .table-skeleton),
+html.dark .envora-data-table .el-table {
+  background: var(--envora-white) !important;
+  --el-table-tr-bg-color: var(--envora-white);
+  --el-table-bg-color: var(--envora-white);
+  --el-table-fixed-right-column: inset -9px 0 10px -10px #0008;
+}
+html.dark .envora-data-table .el-table td.el-table__cell { border-color: #283143 !important; }
+html.dark .envora-data-table .el-table th.el-table__cell { color: #b7c6df; }
+html.dark .envora-data-table .el-table tr:has(.el-checkbox.is-checked) > td {
+  background: #1c2c47;
+}
+html.dark .skeleton-row span { background: var(--envora-raised); }
+html.dark .envora-pagination .el-pager li.is-active { background: var(--envora-accent) !important; }
+html.dark .envora-selection-layer .envora-selection-bar {
+  background: #222c3ef7;
+  border-color: #425475;
+  box-shadow: 0 8px 28px #01061070;
+}
+html.dark .selection-divider { background: var(--envora-border); }
+html.dark .selection-actions .batch-close-button {
+  color: var(--envora-text);
+  background: #303c51;
+  border-color: #485772;
+}
+html.dark .selection-actions .batch-delete-button,
+html.dark .selection-actions .batch-delete-button:hover {
+  color: var(--envora-danger);
+  background: var(--envora-danger-soft);
+  border-color: #794051;
+}
+html.dark #app .envora-batch-row .move-group-button {
+  background: var(--envora-success-soft) !important;
+  color: var(--envora-success) !important;
+  border-color: #306259 !important;
+}
+html.dark .envora-shell .batch-sync-button {
+  background: var(--envora-blue-soft);
+  border-color: #354f7d;
+  color: var(--envora-blue);
+}
+html.dark .el-button:not(.is-text,.is-link,.el-button--primary,.el-button--danger,.el-button--warning,.batch-sync-button,.batch-close-button) {
+  --el-button-bg-color: var(--envora-raised);
+  --el-button-border-color: var(--envora-border);
+  --el-button-hover-bg-color: var(--envora-blue-soft);
+}
+html.dark .envora-shell .el-button--primary:not(.is-text,.is-link),
+html.dark .el-button--primary:not(.is-text,.is-link) {
+  color: white !important;
+  background: var(--envora-accent) !important;
+  border-color: transparent !important;
+}
+html.dark body #app .environment-action-button.el-button--primary:not(.is-text):not(.is-link),
+html.dark body #app .rail-create-main {
+  background-image: linear-gradient(110deg, #117ee3, #405fed 60%, #654cdb) !important;
+}
+html.dark body #app .environment-action-button.el-button--danger { background: #c74251 !important; }
+html.dark .el-button--primary:not(.is-link,.is-text):hover,
+html.dark .rail-create-main:hover { filter: brightness(1.12); }
+
+/* Form controls and overlays, including those teleported to body. */
+html.dark :is(.el-input__wrapper, .el-textarea__inner, .el-select__wrapper, .el-input__count-inner) {
+  background-color: var(--envora-field) !important;
+}
+html.dark .el-textarea .el-input__count { background: var(--envora-field); }
+html.dark :is(.el-input__inner, .el-textarea__inner, .el-select__selected-item:not(.is-transparent)) {
+  color: var(--envora-ink);
+}
+html.dark .el-checkbox, html.dark .el-radio {
+  --el-checkbox-input-border: 1px solid #536581;
+  --el-checkbox-checked-bg-color: var(--envora-accent);
+  --el-checkbox-checked-input-border-color: var(--envora-accent);
+  --el-radio-input-border: 1px solid #536581;
+}
+html.dark .el-switch { --el-switch-off-color: #46536b; --el-switch-on-color: var(--envora-accent); }
+html.dark .el-form .el-segmented {
+  --el-segmented-bg-color: var(--envora-field);
+  --el-segmented-item-selected-bg-color: var(--envora-blue-soft);
+  --el-segmented-item-selected-color: var(--envora-blue-hover);
+}
+html.dark body .el-popper.is-light,
+html.dark body .el-select__popper.el-popper,
+html.dark body .envora-confirm-dialog,
+html.dark body .envora-confirm-dialog .el-message-box__header,
+html.dark body .el-overlay .el-dialog,
+html.dark body .el-overlay .el-dialog:not(.envora-command-dialog) > .el-dialog__header {
+  background: var(--envora-white) !important;
+  border-color: var(--envora-border) !important;
+}
+html.dark body .el-overlay .el-dialog:not(.envora-command-dialog),
+html.dark body .el-popper.is-light { box-shadow: 0 15px 56px #0006 !important; }
+html.dark body .el-overlay { background-color: #050910a6; }
+html.dark .settings-layout nav button[aria-current] { background: var(--envora-blue-soft); border-color: #344c76; }
+html.dark .software-setting-row + .software-setting-row { border-color: var(--envora-panel-border); }
+html.dark body .el-popper .el-dropdown-menu__item.envora-menu-danger { color: var(--envora-danger) !important; }
+html.dark body .el-popper .el-dropdown-menu__item.envora-menu-danger:is(:hover,:focus) { background: var(--envora-danger-soft) !important; }
+html.dark body .el-message { background: var(--envora-raised); border-color: var(--envora-border); box-shadow: 0 10px 30px #0005; }
+html.dark body .el-message .el-message__icon { background: var(--envora-field); }
+html.dark .environment-launch-progress {
+  --launch-ink: var(--envora-blue);
+  --launch-tint: var(--envora-blue-soft);
+  --launch-edge: #3c5279;
+  --launch-fill: linear-gradient(90deg, #5484ff, #49cbea);
+  background: var(--envora-raised);
+  box-shadow: 0 12px 32px #0006;
+}
+html.dark .environment-launch-progress.is-complete {
+  --launch-ink: var(--envora-success);
+  --launch-tint: var(--envora-success-soft);
+  --launch-edge: #30665c;
+  --launch-fill: var(--envora-success);
+  --launch-accent: var(--envora-success);
+}
+html.dark .environment-launch-progress:not(.is-complete) .environment-launch-progress-icon {
+  background: var(--launch-tint);
+}
+html.dark .environment-launch-progress-icon i {
+  border-color: var(--launch-ink) #49cbea var(--launch-edge) var(--launch-edge);
+}
+html.dark .environment-launch-progress .el-progress-bar__outer { background: var(--envora-border); }
+html.dark .launch-orbit {
+  background: radial-gradient(circle at 45% 35%, #253652de, #141d32b8);
+  box-shadow: inset 0 0 0 1px #879eca45, 0 18px 46px #02060d61;
+}
+html.dark .batch-launch::backdrop { background: #060c174a; }
+html.dark .envora-shell .block { background: var(--envora-white) !important; }
+html.dark .proxy-test-box.connected :is(.test-status,.test-status > svg) { color: var(--envora-success); }
+html.dark .proxy-test-box.failed :is(.test-status,.test-status > svg,p) { color: var(--envora-danger); }
+html.dark .envora-sidebar .rail-footer,
+html.dark .storage-directory-details,
+html.dark .storage-directory-row,
+html.dark .proxy-auth-inline { border-color: var(--envora-panel-border); }
+html.dark .envora-sidebar .rail-footer:empty { border: 0; }
+html.dark .batch-environment-template-button,
+html.dark .extension-method-tabs button,
+html.dark .extension-selected-path { background: var(--envora-field); }
+html.dark .extension-folder-control { background: var(--envora-raised); }
+html.dark .batch-environment-template-button:hover,
+html.dark .extension-upload-panel:is(:hover, :focus-visible, .dragging) .extension-folder-control,
+html.dark .extension-method-tabs button:is(.active, :hover) {
+  background: var(--envora-blue-soft);
+  border-color: var(--envora-field-hover);
+}
+html.dark .group-card-icon { background: var(--envora-blue-soft); color: var(--envora-blue); }
+html.dark .envora-shell .group-row-edit:not(:hover,:focus-visible) { background: var(--envora-raised) !important; }
+html.dark .envora-shell .kernel-delete-button:not(.is-disabled) {
+  background: var(--envora-danger-soft) !important;
+  color: var(--envora-danger) !important;
+  border-color: #644050 !important;
+}
+html.dark .envora-shell .kernel-delete-button:not(.is-disabled):hover { background: #552939 !important; }
+html.dark .batch-launch .percent { color: #a1beff; }
+html.dark .batch-launch .complete .percent { color: var(--envora-success); }
+html.dark .batch-launch .warning .percent { color: #ffc57a; }
+html.dark .batch-launch .failed { color: var(--envora-danger); }
+html.dark .batch-launch button { background: var(--envora-raised); border-color: var(--envora-border); }
+
+/* Profile editor and small dialogs. */
+html.dark .proxy-binding-list { background: var(--envora-field); }
+html.dark .proxy-binding-list .el-checkbox:hover { background: var(--envora-surface-hover); }
+html.dark .proxy-binding-list .el-checkbox.is-checked { background: var(--envora-blue-soft); }
+html.dark .proxy-binding-list .el-checkbox:is(.is-checked:hover, :focus-within) {
+  box-shadow: inset 0 0 0 1px var(--envora-field-hover);
+}
+html.dark .proxy-binding-environment-icon { background: var(--envora-panel-border); }
+html.dark .proxy-binding-option em { background: var(--envora-raised); color: var(--envora-text); }
+html.dark .proxy-binding-option em.running { background: var(--envora-success-soft); color: var(--envora-success); }
+html.dark .create :is(.summary, .actions, .section-card .add-account-button) {
+  background: var(--envora-white);
+  border-color: var(--envora-panel-border);
+}
+html.dark .create .summary .summary-group-title { color: var(--envora-blue); border-color: var(--envora-panel-border); }
+html.dark .create .section-card .add-account-button:hover { background: var(--envora-blue-soft); }
+html.dark body .envora-proxy-config .proxy-source-choices button {
+  background: var(--envora-field);
+  border-color: var(--envora-border);
+}
+html.dark body .envora-proxy-config .proxy-source-choices button:hover { background: var(--envora-surface-hover); }
+html.dark body .envora-proxy-config .proxy-source-choices button.selected {
+  color: var(--envora-blue);
+  background: var(--envora-blue-soft);
+  border-color: #405d96;
+}
+html.dark body .envora-proxy-config .proxy-source-choices button.selected b { color: var(--envora-blue); }
+html.dark body .envora-proxy-config .proxy-connection-box,
+html.dark body .envora-proxy-config .proxy-auth-box { border-color: var(--envora-panel-border); }
+html.dark .proxy-auth-caption small,
+html.dark .proxy-step-heading small { background: var(--envora-raised); color: var(--envora-muted); }
+html.dark .proxy-step-heading > i,
+html.dark .api-port-heading > span,
+html.dark .storage-location-pending { background: var(--envora-blue-soft); color: var(--envora-blue); border-color: var(--envora-border); }
+
+/* API reference and request panel. */
+html.dark .envora-shell :is(.api-workspace-bar, .api-explorer-main, .api-code-samples, .api-request-card,
+  .api-debug-header, .api-debug-scroll, .api-debug-result, .api-route code) {
+  background: var(--envora-white);
+  border-color: var(--envora-panel-border);
+}
+html.dark .envora-shell :is(.api-address-title, .api-route, .api-debug-header-row, .api-explorer-nav-title,
+  .api-request-card .api-debug-route, .api-param-card, .api-code-tabs, .api-param-row),
+html.dark :is(.api-port-actions, .api-port-heading) { border-color: var(--envora-border); }
+html.dark .envora-shell :is(.api-subtitle, .api-address-title, .api-workspace-title, .api-explorer-nav button, .api-code-tabs button:not(.active)) > svg {
+  color: var(--envora-blue);
+}
+html.dark .envora-shell .api-explorer-nav button:is(.active,:hover),
+html.dark .envora-shell .api-route button,
+html.dark .envora-shell .api-debug-result > div > span,
+html.dark .envora-shell .api-explorer-standalone .post {
+  background: var(--envora-blue-soft);
+  color: var(--envora-blue);
+}
+html.dark .envora-shell .api-explorer-standalone .get { background: var(--envora-success-soft); color: var(--envora-success); }
+html.dark .envora-shell .api-explorer-standalone .delete { background: var(--envora-danger-soft); color: var(--envora-danger); }
+html.dark .envora-shell :is(.api-explorer-standalone .patch, .api-danger-note, .api-debug-warning) {
+  background: #3b3023;
+  color: #ffd290;
+  border-color: #624e32;
+}
+html.dark .api-service-status { color: var(--envora-success); }
+html.dark .api-service-status.api-offline { color: var(--envora-danger); }
+html.dark .api-annotated-body {
+  background: var(--envora-field);
+  color: var(--envora-text);
+}
+html.dark .envora-shell .api-sample-code > button { color: #dce8ff; }
+
+/* The sync controls run in a separate renderer. */
+html.dark .sync-console,
+html.dark .sync-console-title,
+html.dark .sync-console footer {
+  background: var(--envora-white);
+  color: var(--envora-text);
+  border-color: var(--envora-panel-border);
+}
+html.dark .sync-console-tabs button,
+html.dark .sync-console-card > label,
+html.dark .sync-console :is(.sync-console-master, .sync-console-note) { color: var(--envora-muted); }
+html.dark .sync-console-tabs button.active,
+html.dark .sync-console-title button:hover { color: var(--envora-blue); background: var(--envora-blue-soft); }
+html.dark .sync-console-buttons .el-button { color: var(--envora-blue); border-color: var(--envora-border); }
+html.dark .sync-console-card { border-color: var(--envora-border); }
+html.dark .sync-console-feedback { color: var(--envora-success); background: var(--envora-success-soft); }
+html.dark .sync-console-feedback.failed { color: var(--envora-danger); background: var(--envora-danger-soft); }

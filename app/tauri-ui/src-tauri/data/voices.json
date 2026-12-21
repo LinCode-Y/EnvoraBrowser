@@ -1,0 +1,53 @@
+{
+  "en-US": [
+    "Microsoft David - English (United States)",
+    "Microsoft Zira - English (United States)",
+    "Microsoft Mark - English (United States)"
+  ],
+  "en-GB": [
+    "Microsoft George - English (United Kingdom)",
+    "Microsoft Hazel - English (United Kingdom)",
+    "Microsoft Susan - English (United Kingdom)"
+  ],
+  "fr-FR": [
+    "Microsoft Hortense - French (France)",
+    "Microsoft Paul - French (France)"
+  ],
+  "de-DE": [
+    "Microsoft Katja - German (Germany)",
+    "Microsoft Stefan - German (Germany)"
+  ],
+  "es-ES": [
+    "Microsoft Helena - Spanish (Spain)",
+    "Microsoft Pablo - Spanish (Spain)"
+  ],
+  "it-IT": [
+    "Microsoft Elsa - Italian (Italy)",
+    "Microsoft Cosimo - Italian (Italy)"
+  ],
+  "pt-BR": [
+    "Microsoft Maria - Portuguese (Brazil)",
+    "Microsoft Daniel - Portuguese (Brazil)"
+  ],
+  "ja-JP": [
+    "Microsoft Ayumi - Japanese (Japan)",
+    "Microsoft Haruka - Japanese (Japan)"
+  ],
+  "ko-KR": [
+    "Microsoft Heami - Korean (Korea)"
+  ],
+  "zh-CN": [
+    "Microsoft Huihui - Chinese (Simplified, PRC)",
+    "Microsoft Kangkang - Chinese (Simplified, PRC)"
+  ],
+  "zh-HK": [
+    "Microsoft Tracy - Chinese (Traditional, Hong Kong SAR)"
+  ],
+  "zh-TW": [
+    "Microsoft Hanhan - Chinese (Traditional, Taiwan)"
+  ],
+  "ru-RU": [
+    "Microsoft Irina - Russian (Russia)",
+    "Microsoft Pavel - Russian (Russia)"
+  ]
+}

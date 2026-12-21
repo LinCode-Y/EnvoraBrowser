@@ -1,0 +1,18 @@
+{
+  "identifier": "desktop",
+  "description": "Local Envora windows only",
+  "windows": [
+    "main",
+    "sync"
+  ],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-start-dragging",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-is-maximized",
+    "core:window:allow-is-maximizable",
+    "core:window:allow-minimize",
+    "core:window:allow-close"
+  ]
+}

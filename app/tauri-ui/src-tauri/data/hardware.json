@@ -1,0 +1,347 @@
+[
+  {
+    "model": "uhd620",
+    "vendor": "intel",
+    "cpu": "Intel Core i5-8250U",
+    "threads": 8,
+    "memory": 8,
+    "webgl": {
+      "unmaskedVendor": "Google Inc. (Intel)",
+      "unmaskedRenderer": "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "webgpu": {
+      "architecture": "gen-9.5",
+      "vendor": "intel"
+    }
+  },
+  {
+    "model": "uhd630",
+    "vendor": "intel",
+    "cpu": "Intel Core i5-9400",
+    "threads": 6,
+    "memory": 8,
+    "webgl": {
+      "unmaskedVendor": "Google Inc. (Intel)",
+      "unmaskedRenderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11-27.20.100.8681)"
+    },
+    "webgpu": {
+      "architecture": "gen-9",
+      "vendor": "intel"
+    }
+  },
+  {
+    "model": "uhd730",
+    "vendor": "intel",
+    "cpu": "Intel Core i5-12400",
+    "threads": 12,
+    "memory": 8,
+    "webgl": {
+      "unmaskedVendor": "Google Inc. (Intel)",
+      "unmaskedRenderer": "ANGLE (Intel, Intel(R) UHD Graphics 730 (0x00004692) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "webgpu": {
+      "architecture": "gen-12.1",
+      "vendor": "intel"
+    }
+  },
+  {
+    "model": "uhd770",
+    "vendor": "intel",
+    "cpu": "Intel Core i7-13700",
+    "threads": 16,
+    "memory": 8,
+    "webgl": {
+      "unmaskedVendor": "Google Inc. (Intel)",
+      "unmaskedRenderer": "ANGLE (Intel, Intel(R) UHD Graphics 770 (0x00004680) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "webgpu": {
+      "architecture": "gen-12.2",
+      "vendor": "intel"
+    }
+  },
+  {
+    "model": "irisxe",
+    "vendor": "intel",
+    "cpu": "Intel Core i5-1135G7",
+    "threads": 8,
+    "memory": 8,
+    "webgl": {
+      "unmaskedVendor": "Google Inc. (Intel)",
+      "unmaskedRenderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "webgpu": {
+      "architecture": "gen-12lp",
+      "vendor": "intel"
+    }
+  },
+  {
+    "model": "gtx1050",
+    "vendor": "nvidia",
+    "cpu": "Intel Core i5-8400",
+    "threads": 6,
+    "memory": 8,
+    "webgl": {
+      "unmaskedVendor": "Google Inc. (NVIDIA)",
+      "unmaskedRenderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1050 (0x00001C81) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "webgpu": {
+      "architecture": "pascal",
+      "vendor": "nvidia"
+    }
+  },
+  {
+    "model": "gtx1650",
+    "vendor": "nvidia",
+    "cpu": "Intel Core i5-10400",
+    "threads": 12,
+    "memory": 8,
+    "webgl": {
+      "unmaskedVendor": "Google Inc. (NVIDIA)",
+      "unmaskedRenderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F82) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "webgpu": {
+      "architecture": "turing",
+      "vendor": "nvidia"
+    }
+  },
+  {
+    "model": "gtx1660",
+    "vendor": "nvidia",
+    "cpu": "AMD Ryzen 5 3600",
+    "threads": 12,
+    "memory": 8,
+    "webgl": {
+      "unmaskedVendor": "Google Inc. (NVIDIA)",
+      "unmaskedRenderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 (0x00002184) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "webgpu": {
+      "architecture": "turing",
+      "vendor": "nvidia"
+    }
+  },
+  {
+    "model": "rtx2060",
+    "vendor": "nvidia",
+    "cpu": "Intel Core i7-9700",
+    "threads": 8,
+    "memory": 8,
+    "webgl": {
+      "unmaskedVendor": "Google Inc. (NVIDIA)",
+      "unmaskedRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001F08) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "webgpu": {
+      "architecture": "turing",
+      "vendor": "nvidia"
+    }
+  },
+  {
+    "model": "rtx3050",
+    "vendor": "nvidia",
+    "cpu": "Intel Core i5-11400",
+    "threads": 12,
+    "memory": 16,
+    "webgl": {
+      "unmaskedVendor": "Google Inc. (NVIDIA)",
+      "unmaskedRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 (0x00002507) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "webgpu": {
+      "architecture": "ampere",
+      "vendor": "nvidia"
+    }
+  },
+  {
+    "model": "rtx3060",
+    "vendor": "nvidia",
+    "cpu": "AMD Ryzen 5 5600X",
+    "threads": 12,
+    "memory": 8,
+    "webgl": {
+      "unmaskedVendor": "Google Inc. (NVIDIA)",
+      "unmaskedRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002503) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "webgpu": {
+      "architecture": "ampere",
+      "vendor": "nvidia"
+    }
+  },
+  {
+    "model": "rtx3070",
+    "vendor": "nvidia",
+    "cpu": "Intel Core i7-12700",
+    "threads": 16,
+    "memory": 8,
+    "webgl": {
+      "unmaskedVendor": "Google Inc. (NVIDIA)",
+      "unmaskedRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002484) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "webgpu": {
+      "architecture": "ampere",
+      "vendor": "nvidia"
+    }
+  },
+  {
+    "model": "rtx4060",
+    "vendor": "nvidia",
+    "cpu": "Intel Core i5-13400",
+    "threads": 16,
+    "memory": 8,
+    "webgl": {
+      "unmaskedVendor": "Google Inc. (NVIDIA)",
+      "unmaskedRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 (0x00002882) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "webgpu": {
+      "architecture": "ada",
+      "vendor": "nvidia"
+    }
+  },
+  {
+    "model": "rtx4070",
+    "vendor": "nvidia",
+    "cpu": "Intel Core i5-13600K",
+    "threads": 20,
+    "memory": 16,
+    "webgl": {
+      "unmaskedVendor": "Google Inc. (NVIDIA)",
+      "unmaskedRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 (0x00002786) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "webgpu": {
+      "architecture": "ada",
+      "vendor": "nvidia"
+    }
+  },
+  {
+    "model": "rtx4080",
+    "vendor": "nvidia",
+    "cpu": "Intel Core i7-13700K",
+    "threads": 24,
+    "memory": 32,
+    "webgl": {
+      "unmaskedVendor": "Google Inc. (NVIDIA)",
+      "unmaskedRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "webgpu": {
+      "architecture": "ada",
+      "vendor": "nvidia"
+    }
+  },
+  {
+    "model": "rx580",
+    "vendor": "amd",
+    "cpu": "AMD Ryzen 5 2600",
+    "threads": 12,
+    "memory": 8,
+    "webgl": {
+      "unmaskedVendor": "Google Inc. (AMD)",
+      "unmaskedRenderer": "ANGLE (AMD, Radeon RX 580 Series (0x000067DF) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "webgpu": {
+      "architecture": "gcn-4",
+      "vendor": "amd"
+    }
+  },
+  {
+    "model": "rx5600xt",
+    "vendor": "amd",
+    "cpu": "AMD Ryzen 5 3600",
+    "threads": 12,
+    "memory": 8,
+    "webgl": {
+      "unmaskedVendor": "Google Inc. (AMD)",
+      "unmaskedRenderer": "ANGLE (AMD, AMD Radeon RX 5600 XT (0x0000731F) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "webgpu": {
+      "architecture": "rdna-1",
+      "vendor": "amd"
+    }
+  },
+  {
+    "model": "rx5700xt",
+    "vendor": "amd",
+    "cpu": "AMD Ryzen 5 3600",
+    "threads": 12,
+    "memory": 16,
+    "webgl": {
+      "unmaskedVendor": "Google Inc. (AMD)",
+      "unmaskedRenderer": "ANGLE (AMD, AMD Radeon RX 5700 XT (0x0000731F) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "webgpu": {
+      "architecture": "rdna-1",
+      "vendor": "amd"
+    }
+  },
+  {
+    "model": "rx6600",
+    "vendor": "amd",
+    "cpu": "AMD Ryzen 5 5600",
+    "threads": 12,
+    "memory": 8,
+    "webgl": {
+      "unmaskedVendor": "Google Inc. (AMD)",
+      "unmaskedRenderer": "ANGLE (AMD, AMD Radeon RX 6600 (0x000073FF) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "webgpu": {
+      "architecture": "rdna-2",
+      "vendor": "amd"
+    }
+  },
+  {
+    "model": "rx6700xt",
+    "vendor": "amd",
+    "cpu": "AMD Ryzen 7 5700X",
+    "threads": 16,
+    "memory": 8,
+    "webgl": {
+      "unmaskedVendor": "Google Inc. (AMD)",
+      "unmaskedRenderer": "ANGLE (AMD, AMD Radeon RX 6700 XT (0x000073DF) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "webgpu": {
+      "architecture": "rdna-2",
+      "vendor": "amd"
+    }
+  },
+  {
+    "model": "rx6800xt",
+    "vendor": "amd",
+    "cpu": "AMD Ryzen 7 5800X",
+    "threads": 16,
+    "memory": 16,
+    "webgl": {
+      "unmaskedVendor": "Google Inc. (AMD)",
+      "unmaskedRenderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "webgpu": {
+      "architecture": "rdna-2",
+      "vendor": "amd"
+    }
+  },
+  {
+    "model": "rx7600",
+    "vendor": "amd",
+    "cpu": "AMD Ryzen 5 7600",
+    "threads": 12,
+    "memory": 8,
+    "webgl": {
+      "unmaskedVendor": "Google Inc. (AMD)",
+      "unmaskedRenderer": "ANGLE (AMD, AMD Radeon RX 7600 (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "webgpu": {
+      "architecture": "rdna-3",
+      "vendor": "amd"
+    }
+  },
+  {
+    "model": "rx7800xt",
+    "vendor": "amd",
+    "cpu": "AMD Ryzen 7 7700X",
+    "threads": 16,
+    "memory": 32,
+    "webgl": {
+      "unmaskedVendor": "Google Inc. (AMD)",
+      "unmaskedRenderer": "ANGLE (AMD, AMD Radeon RX 7800 XT (0x0000747E) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "webgpu": {
+      "architecture": "rdna-3",
+      "vendor": "amd"
+    }
+  }
+]
